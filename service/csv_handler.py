@@ -44,14 +44,12 @@ COLUMN_MAP = {
 }
 
 
-class CSVHandler:
-    @staticmethod
-    def read_csv_file(csv_path: Path) -> list[dict[str, str]]:
-        # 途中でデコードに失敗して行が重複しないよう、先にファイル全体をデコードする
-        try:
-            text = csv_path.read_text(encoding='cp932')
-        except UnicodeDecodeError:
-            text = csv_path.read_text(encoding='utf-8')
+def read_csv_file(csv_path: Path) -> list[dict[str, str]]:
+    # 途中でデコードに失敗して行が重複しないよう、先にファイル全体をデコードする
+    try:
+        text = csv_path.read_text(encoding='cp932')
+    except UnicodeDecodeError:
+        text = csv_path.read_text(encoding='utf-8')
 
-        reader = csv.DictReader(io.StringIO(text, newline=''))
-        return [{key: row[column] for key, column in COLUMN_MAP.items()} for row in reader]
+    reader = csv.DictReader(io.StringIO(text, newline=''))
+    return [{key: row[column] for key, column in COLUMN_MAP.items()} for row in reader]

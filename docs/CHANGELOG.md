@@ -7,6 +7,13 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+### 変更
+- 状態を持たず staticmethod だけだった PatientService、LensCalculatorService、CSVHandler をモジュール関数にした
+- PatientWorkflowExecutor のコンストラクタから patient_service と lens_calculator_service の引数を削除し、モジュールの関数を直接呼ぶようにした
+- BrowserManager の 1 行だけのラッパー create_context と create_page を削除し、呼び出し元で browser.new_context(accept_downloads=True).new_page() と書くようにした
+- アプリの動作は変わらない
+
 ## [1.1.0] - 2026-12-15
 ### 追加
 - 設定 Settings.file_retention_days を追加し、calculated・error・pdf フォルダの古いファイルを残す日数を指定できるようにした

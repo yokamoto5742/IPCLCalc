@@ -2,7 +2,7 @@ from unittest.mock import Mock, call
 
 import pytest
 
-from service.lens_calculator_service import LensCalculatorService
+from service import lens_calculator_service
 
 
 class TestLensCalculatorService:
@@ -44,7 +44,7 @@ class TestLensCalculatorService:
 
     def test_open_lens_calculator_clicks_button(self, mock_page):
         """レンズ計算・注文ボタンがクリックされることを確認"""
-        LensCalculatorService.open_lens_calculator(mock_page)
+        lens_calculator_service.open_lens_calculator(mock_page)
 
         mock_page.click.assert_called_once_with('button:has-text("レンズ計算・注文")')
 
@@ -55,7 +55,7 @@ class TestLensCalculatorService:
         mock_page.frame_locator.return_value = mock_frame_locator
         mock_frame_locator.locator.return_value = mock_locator
 
-        LensCalculatorService.open_lens_calculator(mock_page)
+        lens_calculator_service.open_lens_calculator(mock_page)
 
         mock_page.frame_locator.assert_called_once_with('#calculatorFrame')
         mock_frame_locator.locator.assert_called_once_with('body')
@@ -67,7 +67,7 @@ class TestLensCalculatorService:
         mock_checkbox.is_checked.return_value = False
         mock_frame.locator.return_value = mock_checkbox
 
-        LensCalculatorService.select_eye_tab(mock_page, '両眼')
+        lens_calculator_service.select_eye_tab(mock_page, '両眼')
 
         mock_frame.locator.assert_any_call('a:has-text("両眼")')
         mock_frame.locator.return_value.click.assert_called()
@@ -78,7 +78,7 @@ class TestLensCalculatorService:
         mock_checkbox.is_checked.return_value = False
         mock_frame.locator.return_value = mock_checkbox
 
-        LensCalculatorService.select_eye_tab(mock_page, '両眼')
+        lens_calculator_service.select_eye_tab(mock_page, '両眼')
 
         mock_checkbox.check.assert_called_once()
 
@@ -88,20 +88,20 @@ class TestLensCalculatorService:
         mock_checkbox.is_checked.return_value = True
         mock_frame.locator.return_value = mock_checkbox
 
-        LensCalculatorService.select_eye_tab(mock_page, '両眼')
+        lens_calculator_service.select_eye_tab(mock_page, '両眼')
 
         mock_checkbox.check.assert_not_called()
 
     def test_select_eye_tab_right_eye(self, mock_page, mock_frame):
         """右眼タブを選択することを確認"""
-        LensCalculatorService.select_eye_tab(mock_page, '右眼')
+        lens_calculator_service.select_eye_tab(mock_page, '右眼')
 
         mock_frame.locator.assert_called_with('a:has-text("右眼")')
         mock_frame.locator.return_value.click.assert_called()
 
     def test_select_eye_tab_left_eye(self, mock_page, mock_frame):
         """左眼タブを選択することを確認"""
-        LensCalculatorService.select_eye_tab(mock_page, '左眼')
+        lens_calculator_service.select_eye_tab(mock_page, '左眼')
 
         mock_frame.locator.assert_called_with('a:has-text("左眼")')
         mock_frame.locator.return_value.click.assert_called()
@@ -109,20 +109,20 @@ class TestLensCalculatorService:
     def test_select_eye_tab_raises_for_unknown_eye(self, mock_page, mock_frame):
         """不正な眼の値で例外を送出し、何もクリックしないことを確認"""
         with pytest.raises(ValueError, match="眼の値が不正です"):
-            LensCalculatorService.select_eye_tab(mock_page, '不明')
+            lens_calculator_service.select_eye_tab(mock_page, '不明')
 
         mock_frame.locator.assert_not_called()
 
     def test_select_eye_tab_waits_after_selection(self, mock_page, mock_frame):
         """タブ選択後の動作を確認"""
-        LensCalculatorService.select_eye_tab(mock_page, '右眼')
+        lens_calculator_service.select_eye_tab(mock_page, '右眼')
 
         # タブがクリックされることを確認
         mock_frame.locator.return_value.click.assert_called()
 
     def test_fill_measurement_data_both_eyes(self, mock_page, mock_frame, measurement_data):
         """両眼の測定データが入力されることを確認"""
-        LensCalculatorService.fill_measurement_data(mock_page, measurement_data, '両眼')
+        lens_calculator_service.fill_measurement_data(mock_page, measurement_data, '両眼')
 
         # 右眼データ
         mock_frame.locator.assert_any_call('input[name="OrderDetail[r_spherical]"]')
@@ -134,7 +134,7 @@ class TestLensCalculatorService:
 
     def test_fill_measurement_data_right_eye_only(self, mock_page, mock_frame, measurement_data):
         """右眼のみの測定データが入力されることを確認"""
-        LensCalculatorService.fill_measurement_data(mock_page, measurement_data, '右眼')
+        lens_calculator_service.fill_measurement_data(mock_page, measurement_data, '右眼')
 
         # 右眼データのみ入力されることを確認
         mock_frame.locator.assert_any_call('input[name="OrderDetail[r_spherical]"]')
@@ -146,7 +146,7 @@ class TestLensCalculatorService:
 
     def test_fill_measurement_data_left_eye_only(self, mock_page, mock_frame, measurement_data):
         """左眼のみの測定データが入力されることを確認"""
-        LensCalculatorService.fill_measurement_data(mock_page, measurement_data, '左眼')
+        lens_calculator_service.fill_measurement_data(mock_page, measurement_data, '左眼')
 
         # 左眼データのみ入力されることを確認
         mock_frame.locator.assert_any_call('input[name="OrderDetail[l_spherical]"]')
@@ -158,7 +158,7 @@ class TestLensCalculatorService:
 
     def test_fill_measurement_data_both_eyes_fills_all_fields_in_order(self, mock_page, mock_frame, measurement_data):
         """両眼の測定データが右眼→左眼の順に、正しい値で入力されることを確認"""
-        LensCalculatorService.fill_measurement_data(mock_page, measurement_data, '両眼')
+        lens_calculator_service.fill_measurement_data(mock_page, measurement_data, '両眼')
 
         fields = [
             ('spherical', 'sph'), ('cylinder', 'cyl'), ('axis', 'axis'), ('acd', 'acd'),
@@ -174,7 +174,7 @@ class TestLensCalculatorService:
 
     def test_fill_ata_wtw_data_both_eyes_fills_all_fields_in_order(self, mock_page, mock_frame, ata_wtw_data):
         """両眼のATA/WTWデータが右眼→左眼の順に、正しい値で入力されることを確認"""
-        LensCalculatorService.fill_ata_wtw_data(mock_page, ata_wtw_data, '両眼')
+        lens_calculator_service.fill_ata_wtw_data(mock_page, ata_wtw_data, '両眼')
 
         fields = [('ata', 'ata'), ('casia_manual', 'casia_wtw_m'), ('caliper_manual', 'caliper_wtw')]
         assert mock_frame.locator.call_args_list == [
@@ -188,7 +188,7 @@ class TestLensCalculatorService:
         """乱視度数が0の場合にMonoレンズが選択されることを確認"""
         data = {'r_cyl': '0', 'l_cyl': '0'}
 
-        LensCalculatorService.select_lens_type(mock_page, data, '両眼')
+        lens_calculator_service.select_lens_type(mock_page, data, '両眼')
 
         mock_frame.locator.assert_any_call('input[name="OrderDetail[ipcl_r]"][value="IPCL V2.0 Mono"]')
         mock_frame.locator.assert_any_call('input[name="OrderDetail[ipcl_l]"][value="IPCL V2.0 Mono"]')
@@ -197,7 +197,7 @@ class TestLensCalculatorService:
         """乱視度数が0以外の場合にToricレンズが選択されることを確認"""
         data = {'r_cyl': '-1.5', 'l_cyl': '-1.0'}
 
-        LensCalculatorService.select_lens_type(mock_page, data, '両眼')
+        lens_calculator_service.select_lens_type(mock_page, data, '両眼')
 
         mock_frame.locator.assert_any_call('input[name="OrderDetail[ipcl_r]"][value="IPCL V2.0 Toric"]')
         mock_frame.locator.assert_any_call('input[name="OrderDetail[ipcl_l]"][value="IPCL V2.0 Toric"]')
@@ -206,7 +206,7 @@ class TestLensCalculatorService:
         """片眼がMono、もう片眼がToricの場合の選択を確認"""
         data = {'r_cyl': '0', 'l_cyl': '-1.5'}
 
-        LensCalculatorService.select_lens_type(mock_page, data, '両眼')
+        lens_calculator_service.select_lens_type(mock_page, data, '両眼')
 
         mock_frame.locator.assert_any_call('input[name="OrderDetail[ipcl_r]"][value="IPCL V2.0 Mono"]')
         mock_frame.locator.assert_any_call('input[name="OrderDetail[ipcl_l]"][value="IPCL V2.0 Toric"]')
@@ -215,7 +215,7 @@ class TestLensCalculatorService:
         """右眼のみのレンズタイプ選択を確認"""
         data = {'r_cyl': '-1.0', 'l_cyl': '0'}
 
-        LensCalculatorService.select_lens_type(mock_page, data, '右眼')
+        lens_calculator_service.select_lens_type(mock_page, data, '右眼')
 
         # 右眼のみ選択されることを確認
         right_eye_calls = [call for call in mock_frame.locator.call_args_list
@@ -229,7 +229,7 @@ class TestLensCalculatorService:
 
     def test_fill_ata_wtw_data_both_eyes(self, mock_page, mock_frame, ata_wtw_data):
         """両眼のATA/WTWデータが入力されることを確認"""
-        LensCalculatorService.fill_ata_wtw_data(mock_page, ata_wtw_data, '両眼')
+        lens_calculator_service.fill_ata_wtw_data(mock_page, ata_wtw_data, '両眼')
 
         # 右眼データ
         mock_frame.locator.assert_any_call('input[name="OrderDetail[r_ata]"]')
@@ -243,7 +243,7 @@ class TestLensCalculatorService:
 
     def test_fill_ata_wtw_data_right_eye_only(self, mock_page, mock_frame, ata_wtw_data):
         """右眼のみのATA/WTWデータが入力されることを確認"""
-        LensCalculatorService.fill_ata_wtw_data(mock_page, ata_wtw_data, '右眼')
+        lens_calculator_service.fill_ata_wtw_data(mock_page, ata_wtw_data, '右眼')
 
         # 右眼データのみ入力
         mock_frame.locator.assert_any_call('input[name="OrderDetail[r_ata]"]')
@@ -255,7 +255,7 @@ class TestLensCalculatorService:
 
     def test_fill_ata_wtw_data_left_eye_only(self, mock_page, mock_frame, ata_wtw_data):
         """左眼のみのATA/WTWデータが入力されることを確認"""
-        LensCalculatorService.fill_ata_wtw_data(mock_page, ata_wtw_data, '左眼')
+        lens_calculator_service.fill_ata_wtw_data(mock_page, ata_wtw_data, '左眼')
 
         # 左眼データのみ入力
         mock_frame.locator.assert_any_call('input[name="OrderDetail[l_ata]"]')
@@ -267,7 +267,7 @@ class TestLensCalculatorService:
 
     def test_click_calculate_button_clicks_and_waits(self, mock_page, mock_frame):
         """計算ボタンがクリックされることを確認"""
-        LensCalculatorService.click_calculate_button(mock_page)
+        lens_calculator_service.click_calculate_button(mock_page)
 
         mock_frame.locator.assert_called_once_with('button#btn-calculate')
         mock_frame.locator.return_value.click.assert_called_once()
@@ -279,7 +279,7 @@ class TestLensCalculatorService:
     ])
     def test_select_eye_tab_parametrized(self, mock_page, mock_frame, eye, expected_tab):
         """パラメータ化テスト: 各眼タブの選択を確認"""
-        LensCalculatorService.select_eye_tab(mock_page, eye)
+        lens_calculator_service.select_eye_tab(mock_page, eye)
 
         mock_frame.locator.assert_any_call(f'a:has-text("{expected_tab}")')
 
@@ -294,6 +294,6 @@ class TestLensCalculatorService:
         """パラメータ化テスト: 乱視度数に応じたレンズタイプ選択を確認"""
         data = {'r_cyl': cyl_value, 'l_cyl': '0'}
 
-        LensCalculatorService.select_lens_type(mock_page, data, '右眼')
+        lens_calculator_service.select_lens_type(mock_page, data, '右眼')
 
         mock_frame.locator.assert_called_with(f'input[name="OrderDetail[ipcl_r]"][value="{expected_lens}"]')

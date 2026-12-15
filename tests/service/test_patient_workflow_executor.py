@@ -1,9 +1,15 @@
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 
-from service.patient_service import PatientService
 from service.patient_workflow_executor import PatientWorkflowExecutor
+
+
+@pytest.fixture(autouse=True)
+def mock_lens_calculator():
+    """患者情報の入力だけを実際の処理で検証するため、レンズ計算の操作は差し替える"""
+    with patch('service.patient_workflow_executor.lens_calculator_service') as mock_lens:
+        yield mock_lens
 
 
 @pytest.fixture
@@ -20,8 +26,6 @@ def executor() -> PatientWorkflowExecutor:
     save_service.save_draft.return_value = True
     return PatientWorkflowExecutor(
         auth_service=Mock(),
-        patient_service=PatientService(),
-        lens_calculator_service=Mock(),
         save_service=save_service,
         progress_window=Mock(),
     )

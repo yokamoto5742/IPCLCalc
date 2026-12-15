@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from service.patient_service import PatientService
+from service import patient_service
 
 
 class TestPatientService:
@@ -27,14 +27,14 @@ class TestPatientService:
 
     def test_fill_patient_info_fills_patient_id(self, mock_page, patient_data):
         """患者IDが正しく入力されることを確認"""
-        PatientService.fill_patient_info(mock_page, patient_data)
+        patient_service.fill_patient_info(mock_page, patient_data)
 
         mock_page.get_by_label.assert_any_call("患者ID")
         mock_page.get_by_label.return_value.fill.assert_any_call('P12345')
 
     def test_fill_patient_info_waits_for_dom(self, mock_page, patient_data):
         """ネットワークアイドル状態を待機することを確認"""
-        PatientService.fill_patient_info(mock_page, patient_data)
+        patient_service.fill_patient_info(mock_page, patient_data)
 
         mock_page.wait_for_load_state.assert_called_with('networkidle')
 
@@ -42,7 +42,7 @@ class TestPatientService:
         """男性の性別選択が正しく行われることを確認"""
         patient_data['sex'] = '男性'
 
-        PatientService.fill_patient_info(mock_page, patient_data)
+        patient_service.fill_patient_info(mock_page, patient_data)
 
         # Select2クリックを確認
         mock_page.locator.assert_any_call('#select2-order-sex-container')
@@ -51,14 +51,14 @@ class TestPatientService:
         """女性の性別選択が正しく行われることを確認"""
         patient_data['sex'] = '女性'
 
-        PatientService.fill_patient_info(mock_page, patient_data)
+        patient_service.fill_patient_info(mock_page, patient_data)
 
         # Select2クリックを確認
         mock_page.locator.assert_any_call('#select2-order-sex-container')
 
     def test_fill_patient_info_fills_surgery_date(self, mock_page, patient_data):
         """手術日が正しく入力されることを確認"""
-        PatientService.fill_patient_info(mock_page, patient_data)
+        patient_service.fill_patient_info(mock_page, patient_data)
 
         mock_page.get_by_label.assert_any_call("手術日")
 
@@ -67,7 +67,7 @@ class TestPatientService:
         mock_page.locator.side_effect = Exception("Element not found")
 
         # 最初の方法が失敗しても、別の方法で性別を選択することを確認
-        PatientService.fill_patient_info(mock_page, patient_data)
+        patient_service.fill_patient_info(mock_page, patient_data)
 
         mock_page.get_by_label.assert_any_call("性別*")
         mock_page.click.assert_called_once_with('li:has-text("男性")')
@@ -78,14 +78,14 @@ class TestPatientService:
         mock_page.click.side_effect = Exception("Option not found")
 
         with pytest.raises(Exception, match="Option not found"):
-            PatientService.fill_patient_info(mock_page, patient_data)
+            patient_service.fill_patient_info(mock_page, patient_data)
 
     def test_fill_patient_info_handles_surgery_date_error(self, mock_page, patient_data):
         """手術日入力エラーを適切に処理することを確認"""
         mock_page.get_by_label.side_effect = [Mock(), Exception("Date field error"), Mock()]
 
         # 最初の方法が失敗しても、別の方法で手術日を入力することを確認
-        PatientService.fill_patient_info(mock_page, patient_data)
+        patient_service.fill_patient_info(mock_page, patient_data)
 
         mock_page.locator.assert_any_call('input[name*="surgery"]')
 
@@ -95,7 +95,7 @@ class TestPatientService:
         mock_page.locator.return_value.first.type.side_effect = Exception("Fallback date field error")
 
         with pytest.raises(Exception, match="Fallback date field error"):
-            PatientService.fill_patient_info(mock_page, patient_data)
+            patient_service.fill_patient_info(mock_page, patient_data)
 
     def test_fill_birthday_converts_date_format(self, mock_page):
         """誕生日のフォーマット変換が正しく行われることを確認"""
@@ -106,7 +106,7 @@ class TestPatientService:
         mock_input = Mock()
         mock_frame.locator.return_value.first = mock_input
 
-        PatientService.fill_birthday(mock_page, birthday)
+        patient_service.fill_birthday(mock_page, birthday)
 
         # dd/mm/yyyy形式に変換されてtypeで入力されることを確認
         mock_input.click.assert_called_once()
@@ -121,7 +121,7 @@ class TestPatientService:
         mock_input = Mock()
         mock_frame.locator.return_value.first = mock_input
 
-        PatientService.fill_birthday(mock_page, birthday)
+        patient_service.fill_birthday(mock_page, birthday)
 
         mock_input.press.assert_called_once_with('Enter')
 
@@ -134,7 +134,7 @@ class TestPatientService:
         mock_input = Mock()
         mock_frame.locator.return_value.first = mock_input
 
-        PatientService.fill_birthday(mock_page, birthday)
+        patient_service.fill_birthday(mock_page, birthday)
 
         # Enterキーが押されることを確認
         mock_input.press.assert_called_once_with('Enter')
@@ -150,7 +150,7 @@ class TestPatientService:
         mock_frame.locator.return_value.first = mock_input
 
         with pytest.raises(ValueError, match="Invalid date format"):
-            PatientService.fill_birthday(mock_page, birthday)
+            patient_service.fill_birthday(mock_page, birthday)
 
     def test_fill_birthday_handles_frame_not_found(self, mock_page):
         """フレームが見つからない場合を適切に処理することを確認"""
@@ -163,7 +163,7 @@ class TestPatientService:
         mock_page.frame_locator.return_value = mock_frame
 
         with pytest.raises(Exception, match="Frame not found"):
-            PatientService.fill_birthday(mock_page, birthday)
+            patient_service.fill_birthday(mock_page, birthday)
 
     def test_fill_patient_info_with_empty_data(self, mock_page):
         """空のデータでも処理が実行されることを確認"""
@@ -173,7 +173,7 @@ class TestPatientService:
             'surgery_date': ''
         }
 
-        PatientService.fill_patient_info(mock_page, empty_data)
+        patient_service.fill_patient_info(mock_page, empty_data)
 
         mock_page.get_by_label.assert_any_call("患者ID")
 
@@ -189,6 +189,6 @@ class TestPatientService:
         mock_input = Mock()
         mock_frame.locator.return_value.first = mock_input
 
-        PatientService.fill_birthday(mock_page, birthday)
+        patient_service.fill_birthday(mock_page, birthday)
 
         mock_input.type.assert_called_once_with(expected, delay=100)

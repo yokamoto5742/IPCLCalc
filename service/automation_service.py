@@ -3,11 +3,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from service import csv_handler
 from service.auth_service import AuthService
 from service.browser_manager import BrowserManager
-from service.csv_handler import CSVHandler
-from service.lens_calculator_service import LensCalculatorService
-from service.patient_service import PatientService
 from service.patient_workflow_executor import PatientWorkflowExecutor
 from service.save_service import SaveService
 from utils.config_manager import get_credentials, load_config
@@ -33,18 +31,13 @@ class IPCLOrderAutomation:
         timeout = config.getint('Settings', 'timeout')
 
         self.progress_window = ProgressWindow()
-        self.csv_handler = CSVHandler()
         self.browser_manager = BrowserManager(headless)
 
         auth_service = AuthService(base_url, email, password)
-        patient_service = PatientService()
-        lens_calculator_service = LensCalculatorService()
         save_service = SaveService(self.pdf_dir, self.calculated_dir)
 
         self.workflow_executor = PatientWorkflowExecutor(
             auth_service,
-            patient_service,
-            lens_calculator_service,
             save_service,
             self.progress_window,
             timeout,
@@ -53,7 +46,7 @@ class IPCLOrderAutomation:
 
     def _read_csv_data(self, csv_path: Path) -> list[dict]:
         self.progress_window.update(f"CSVファイルを読み込み中...\n{csv_path.name}")
-        all_data = self.csv_handler.read_csv_file(csv_path)
+        all_data = csv_handler.read_csv_file(csv_path)
         self.progress_window.update(f"{len(all_data)}件のデータを読み込みました")
         return all_data
 
@@ -66,8 +59,7 @@ class IPCLOrderAutomation:
 
         with sync_playwright() as p:
             browser = self.browser_manager.create_browser(p)
-            context = self.browser_manager.create_context(browser)
-            page = self.browser_manager.create_page(context)
+            page = browser.new_context(accept_downloads=True).new_page()
 
             try:
                 return self.workflow_executor.execute(page, idx, total, data)

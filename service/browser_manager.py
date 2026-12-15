@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-from playwright.sync_api import Browser, BrowserContext, Page, Playwright
+from playwright.sync_api import Browser, Playwright
 
 logger = logging.getLogger(__name__)
 
@@ -25,9 +25,3 @@ class BrowserManager:
 
     def create_browser(self, playwright: Playwright) -> Browser:
         return playwright.chromium.launch(headless=self.headless)
-
-    def create_context(self, browser: Browser) -> BrowserContext:
-        return browser.new_context(accept_downloads=True)
-
-    def create_page(self, context: BrowserContext) -> Page:
-        return context.new_page()

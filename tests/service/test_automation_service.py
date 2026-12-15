@@ -37,9 +37,13 @@ class TestIPCLOrderAutomation:
         with patch('service.automation_service.load_config', return_value=make_config(tmp_path)):
             return IPCLOrderAutomation()
 
+    @pytest.fixture
+    def mock_read_csv(self):
+        with patch('service.automation_service.csv_handler.read_csv_file') as mock_read:
+            yield mock_read
+
     def test_init_initializes_services(self, automation):
         """初期化時にサービスが初期化されることを確認"""
-        assert automation.csv_handler is not None
         assert automation.browser_manager is not None
         assert automation.workflow_executor is not None
         assert automation.save_service is not None
@@ -74,24 +78,22 @@ class TestIPCLOrderAutomation:
             assert automation.progress_window.root is not None
             assert automation.progress_window.window is not None
 
-    def test_process_csv_file_moves_to_calculated_when_all_records_succeed(self, automation, tmp_path):
+    def test_process_csv_file_moves_to_calculated_when_all_records_succeed(self, automation, mock_read_csv, tmp_path):
         """全レコードが成功した場合に計算済フォルダへ移動することを確認"""
-        automation.csv_handler = Mock()
-        automation.csv_handler.read_csv_file.return_value = [{'id': '1'}, {'id': '2'}]
+        mock_read_csv.return_value = [{'id': '1'}, {'id': '2'}]
         automation._process_single_record = Mock(return_value=True)
         automation.save_service = Mock()
         csv_path = tmp_path / "test.csv"
 
         automation.process_csv_file(csv_path)
 
-        automation.csv_handler.read_csv_file.assert_called_once_with(csv_path)
+        mock_read_csv.assert_called_once_with(csv_path)
         automation.save_service.move_csv_to_calculated.assert_called_once_with(csv_path)
         automation.save_service.move_csv_to_error.assert_not_called()
 
-    def test_process_csv_file_moves_to_error_when_any_record_fails(self, automation, tmp_path):
+    def test_process_csv_file_moves_to_error_when_any_record_fails(self, automation, mock_read_csv, tmp_path):
         """1件でも失敗した場合にエラーフォルダへ移動することを確認"""
-        automation.csv_handler = Mock()
-        automation.csv_handler.read_csv_file.return_value = [{'id': '1'}, {'id': '2'}]
+        mock_read_csv.return_value = [{'id': '1'}, {'id': '2'}]
         automation._process_single_record = Mock(side_effect=[True, False])
         automation.save_service = Mock()
         csv_path = tmp_path / "test.csv"
@@ -101,10 +103,9 @@ class TestIPCLOrderAutomation:
         automation.save_service.move_csv_to_error.assert_called_once_with(csv_path, automation.error_dir)
         automation.save_service.move_csv_to_calculated.assert_not_called()
 
-    def test_process_csv_file_handles_read_exception(self, automation, tmp_path):
+    def test_process_csv_file_handles_read_exception(self, automation, mock_read_csv, tmp_path):
         """CSV読み込み時の例外でファイルをエラーフォルダに移動することを確認"""
-        automation.csv_handler = Mock()
-        automation.csv_handler.read_csv_file.side_effect = Exception("CSV read error")
+        mock_read_csv.side_effect = Exception("CSV read error")
         automation.save_service = Mock()
         csv_path = tmp_path / "test.csv"
 

@@ -2,7 +2,7 @@ import csv
 
 import pytest
 
-from service.csv_handler import CSVHandler
+from service import csv_handler
 
 
 class TestCSVHandler:
@@ -47,7 +47,7 @@ class TestCSVHandler:
     def test_read_csv_file_returns_list(self, create_csv_file):
         """CSVファイルがリストとして読み込まれることを確認"""
         csv_path = create_csv_file()
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert isinstance(result, list)
         assert len(result) > 0
@@ -55,7 +55,7 @@ class TestCSVHandler:
     def test_read_csv_file_contains_patient_data(self, create_csv_file):
         """読み込んだデータに患者情報が含まれることを確認"""
         csv_path = create_csv_file()
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         patient = result[0]
         assert 'name' in patient
@@ -68,7 +68,7 @@ class TestCSVHandler:
     def test_read_csv_file_contains_measurement_data(self, create_csv_file):
         """読み込んだデータに測定データが含まれることを確認"""
         csv_path = create_csv_file()
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         patient = result[0]
         # 右眼データ
@@ -83,7 +83,7 @@ class TestCSVHandler:
     def test_read_csv_file_contains_ata_wtw_data(self, create_csv_file):
         """読み込んだデータにATA/WTWデータが含まれることを確認"""
         csv_path = create_csv_file()
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         patient = result[0]
         assert 'r_ata' in patient
@@ -96,7 +96,7 @@ class TestCSVHandler:
     def test_read_csv_file_maps_fields_correctly(self, create_csv_file, sample_csv_data):
         """CSVフィールドが正しくマッピングされることを確認"""
         csv_path = create_csv_file()
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         patient = result[0]
         assert patient['name'] == '山田太郎'
@@ -108,7 +108,7 @@ class TestCSVHandler:
     def test_read_csv_file_with_utf8_encoding(self, create_csv_file):
         """UTF-8エンコーディングのCSVファイルを読み込めることを確認"""
         csv_path = create_csv_file(encoding='utf-8')
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert len(result) == 1
         assert result[0]['name'] == '山田太郎'
@@ -127,7 +127,7 @@ class TestCSVHandler:
             writer.writeheader()
             writer.writerows(rows)
 
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert len(result) == 301
         assert result[-1]['name'] == 'あ'
@@ -135,7 +135,7 @@ class TestCSVHandler:
     def test_read_csv_file_with_cp932_encoding(self, create_csv_file):
         """CP932エンコーディングのCSVファイルを読み込めることを確認"""
         csv_path = create_csv_file()
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert len(result) == 1
         assert result[0]['name'] == '山田太郎'
@@ -159,7 +159,7 @@ class TestCSVHandler:
             writer.writeheader()
             writer.writerows(multiple_data)
 
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert len(result) == 3
         assert result[0]['id'] == 'P12345'
@@ -169,7 +169,7 @@ class TestCSVHandler:
     def test_read_csv_file_preserves_data_types_as_strings(self, create_csv_file):
         """数値データが文字列として保持されることを確認"""
         csv_path = create_csv_file()
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         patient = result[0]
         assert isinstance(patient['r_sph'], str)
@@ -188,7 +188,7 @@ class TestCSVHandler:
             writer.writeheader()
             writer.writerow(data)
 
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert result[0]['r_sph'] == ''
         assert result[0]['l_cyl'] == ''
@@ -201,7 +201,7 @@ class TestCSVHandler:
 
         # バイナリデータの場合、空のリストまたは例外が発生する可能性がある
         try:
-            result = CSVHandler.read_csv_file(csv_path)
+            result = csv_handler.read_csv_file(csv_path)
             # エラーが発生しない場合は空リストが返される
             assert result == []
         except UnicodeDecodeError:
@@ -219,7 +219,7 @@ class TestCSVHandler:
             writer.writeheader()
             writer.writerow(data)
 
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert result[0]['name'] == '患者・名前（テスト）'
 
@@ -229,7 +229,7 @@ class TestCSVHandler:
         csv_path.write_text('', encoding='cp932')
 
         # 空のCSVファイルは空リストを返す（ヘッダーがないため）
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
         assert result == []
 
     def test_read_csv_file_with_only_header(self, tmp_path, sample_csv_data):
@@ -239,7 +239,7 @@ class TestCSVHandler:
             writer = csv.DictWriter(f, fieldnames=sample_csv_data[0].keys())
             writer.writeheader()
 
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert result == []
 
@@ -255,6 +255,6 @@ class TestCSVHandler:
             writer.writeheader()
             writer.writerow(data)
 
-        result = CSVHandler.read_csv_file(csv_path)
+        result = csv_handler.read_csv_file(csv_path)
 
         assert result[0]['eye'] == eye_value
