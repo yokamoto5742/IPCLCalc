@@ -1,5 +1,6 @@
+from unittest.mock import Mock, call
+
 import pytest
-from unittest.mock import Mock
 
 from service.lens_calculator_service import LensCalculatorService
 
@@ -105,6 +106,13 @@ class TestLensCalculatorService:
         mock_frame.locator.assert_called_with('a:has-text("左眼")')
         mock_frame.locator.return_value.click.assert_called()
 
+    def test_select_eye_tab_raises_for_unknown_eye(self, mock_page, mock_frame):
+        """不正な眼の値で例外を送出し、何もクリックしないことを確認"""
+        with pytest.raises(ValueError, match="眼の値が不正です"):
+            LensCalculatorService.select_eye_tab(mock_page, '不明')
+
+        mock_frame.locator.assert_not_called()
+
     def test_select_eye_tab_waits_after_selection(self, mock_page, mock_frame):
         """タブ選択後の動作を確認"""
         LensCalculatorService.select_eye_tab(mock_page, '右眼')
@@ -147,6 +155,34 @@ class TestLensCalculatorService:
         right_eye_calls = [call for call in mock_frame.locator.call_args_list
                           if 'r_spherical' in str(call)]
         assert len(right_eye_calls) == 0
+
+    def test_fill_measurement_data_both_eyes_fills_all_fields_in_order(self, mock_page, mock_frame, measurement_data):
+        """両眼の測定データが右眼→左眼の順に、正しい値で入力されることを確認"""
+        LensCalculatorService.fill_measurement_data(mock_page, measurement_data, '両眼')
+
+        fields = [
+            ('spherical', 'sph'), ('cylinder', 'cyl'), ('axis', 'axis'), ('acd', 'acd'),
+            ('pachy', 'pachy'), ('clr', 'clr'), ('k1', 'k1'), ('k1_axis', 'k1_axis'),
+            ('k2', 'k2'), ('sia', 'sia'), ('ins', 'ins'),
+        ]
+        assert mock_frame.locator.call_args_list == [
+            call(f'input[name="OrderDetail[{side}_{field}]"]') for side in ['r', 'l'] for field, _ in fields
+        ]
+        assert mock_frame.locator.return_value.fill.call_args_list == [
+            call(measurement_data[f'{side}_{key}']) for side in ['r', 'l'] for _, key in fields
+        ]
+
+    def test_fill_ata_wtw_data_both_eyes_fills_all_fields_in_order(self, mock_page, mock_frame, ata_wtw_data):
+        """両眼のATA/WTWデータが右眼→左眼の順に、正しい値で入力されることを確認"""
+        LensCalculatorService.fill_ata_wtw_data(mock_page, ata_wtw_data, '両眼')
+
+        fields = [('ata', 'ata'), ('casia_manual', 'casia_wtw_m'), ('caliper_manual', 'caliper_wtw')]
+        assert mock_frame.locator.call_args_list == [
+            call(f'input[name="OrderDetail[{side}_{field}]"]') for side in ['r', 'l'] for field, _ in fields
+        ]
+        assert mock_frame.locator.return_value.fill.call_args_list == [
+            call(ata_wtw_data[f'{side}_{key}']) for side in ['r', 'l'] for _, key in fields
+        ]
 
     def test_select_lens_type_mono_for_zero_cylinder(self, mock_page, mock_frame):
         """乱視度数が0の場合にMonoレンズが選択されることを確認"""
