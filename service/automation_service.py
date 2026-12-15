@@ -144,5 +144,4 @@ class IPCLOrderAutomation:
             self.progress_window.update(f"すべてのファイルの処理が完了しました\n\nPDFの保存先:\n{self.pdf_dir}")
 
         finally:
-            if self.progress_window.progress_window:
-                self.progress_window.progress_window.after(1000, self.progress_window.close)
+            self.progress_window.close()

@@ -13,7 +13,7 @@ class TestProgressWindow:
         progress = ProgressWindow()
 
         assert progress.root is None
-        assert progress.progress_window is None
+        assert progress.window is None
         assert progress.progress_label is None
 
     @patch('widgets.progress_window.tk.Tk')
@@ -59,7 +59,7 @@ class TestProgressWindow:
         progress.create()
 
         mock_toplevel.assert_called_once_with(mock_root)
-        assert progress.progress_window is not None
+        assert progress.window is not None
         mock_window.title.assert_called_once_with("進行状況")
         mock_window.geometry.assert_called()
 
@@ -214,7 +214,7 @@ class TestProgressWindow:
         """updateメソッドがラベルのテキストを変更することを確認"""
         progress = ProgressWindow()
         progress.progress_label = Mock()
-        progress.progress_window = Mock()
+        progress.window = Mock()
 
         progress.update("新しいメッセージ")
 
@@ -224,38 +224,38 @@ class TestProgressWindow:
         """updateメソッドがウィンドウのupdateを呼び出すことを確認"""
         progress = ProgressWindow()
         progress.progress_label = Mock()
-        progress.progress_window = Mock()
+        progress.window = Mock()
 
         progress.update("テストメッセージ")
 
-        progress.progress_window.update.assert_called_once()
+        progress.window.update.assert_called_once()
 
     def test_update_does_nothing_when_label_is_none(self):
         """progress_labelがNoneの場合、updateメソッドが何もしないことを確認"""
         progress = ProgressWindow()
         progress.progress_label = None
-        progress.progress_window = Mock()
+        progress.window = Mock()
 
         # エラーが発生しないことを確認
         progress.update("テストメッセージ")
 
         # progress_windowのupdateが呼ばれないことを確認
-        progress.progress_window.update.assert_not_called()
+        progress.window.update.assert_not_called()
 
     def test_close_destroys_progress_window(self):
         """closeメソッドがprogress_windowを破棄することを確認"""
         progress = ProgressWindow()
-        progress.progress_window = Mock()
+        progress.window = Mock()
         progress.root = Mock()
 
         progress.close()
 
-        progress.progress_window.destroy.assert_called_once()
+        progress.window.destroy.assert_called_once()
 
     def test_close_destroys_root(self):
         """closeメソッドがrootを破棄することを確認"""
         progress = ProgressWindow()
-        progress.progress_window = Mock()
+        progress.window = Mock()
         progress.root = Mock()
 
         progress.close()
@@ -265,7 +265,7 @@ class TestProgressWindow:
     def test_close_handles_none_progress_window(self):
         """progress_windowがNoneの場合、closeメソッドがエラーを起こさないことを確認"""
         progress = ProgressWindow()
-        progress.progress_window = None
+        progress.window = None
         progress.root = Mock()
 
         # エラーが発生しないことを確認
@@ -276,18 +276,18 @@ class TestProgressWindow:
     def test_close_handles_none_root(self):
         """rootがNoneの場合、closeメソッドがエラーを起こさないことを確認"""
         progress = ProgressWindow()
-        progress.progress_window = Mock()
+        progress.window = Mock()
         progress.root = None
 
         # エラーが発生しないことを確認
         progress.close()
 
-        progress.progress_window.destroy.assert_called_once()
+        progress.window.destroy.assert_called_once()
 
     def test_close_handles_all_none_values(self):
         """すべての属性がNoneの場合、closeメソッドがエラーを起こさないことを確認"""
         progress = ProgressWindow()
-        progress.progress_window = None
+        progress.window = None
         progress.root = None
 
         # エラーが発生しないことを確認

@@ -1,23 +1,18 @@
-import os
 import subprocess
 import sys
-
 from pathlib import Path
 
-
-def get_playwright_browsers_path():
-    default_path = Path.home() / 'AppData' / 'Local' / 'ms-playwright'
-    if default_path.exists():
-        return str(default_path)
-
-    print("[ERROR] Playwrightブラウザが見つかりません")
-    return None
+PLAYWRIGHT_BROWSERS_ROOT = Path.home() / 'AppData' / 'Local' / 'ms-playwright'
 
 
-def build_executable():
+def find_chromium_dirs() -> list[Path]:
+    browser_dirs = [d for d in PLAYWRIGHT_BROWSERS_ROOT.glob('chromium*') if d.is_dir()]
+    if not browser_dirs:
+        sys.exit(f"[ERROR] Chromiumブラウザが見つかりません: {PLAYWRIGHT_BROWSERS_ROOT}")
+    return browser_dirs
 
-    playwright_browsers_path = get_playwright_browsers_path()
 
+def build_executable() -> None:
     command = [
         "pyinstaller",
         "--name=IPCLCalc",
@@ -30,31 +25,19 @@ def build_executable():
         "--collect-all", "playwright",
     ]
 
-    if playwright_browsers_path and os.path.exists(playwright_browsers_path):
-        print(f"[OK] Playwrightブラウザを含めます: {playwright_browsers_path}")
-
-        browser_dirs = [d for d in os.listdir(playwright_browsers_path)
-                       if d.startswith('chromium-') or d.startswith('chromium_headless_shell-')]
-
-        if browser_dirs:
-            for browser_dir_name in browser_dirs:
-                browser_dir = os.path.join(playwright_browsers_path, browser_dir_name)
-                command.extend([
-                    "--add-data",
-                    f"{browser_dir};playwright/driver/package/.local-browsers/{browser_dir_name}"
-                ])
-                print(f"[OK] {browser_dir_name} を含めました")
-        else:
-            print("[ERROR] Chromiumブラウザディレクトリが見つかりません")
-            return None
+    for browser_dir in find_chromium_dirs():
+        command.extend([
+            "--add-data",
+            f"{browser_dir};playwright/driver/package/.local-browsers/{browser_dir.name}"
+        ])
+        print(f"[OK] {browser_dir.name} を含めました")
 
     command.append("main.py")
 
     print("\nPyInstallerを実行中...")
     subprocess.run(command, check=True)
 
-    print(f"\n[OK] 実行ファイルのビルドが完了しました。")
-    return None
+    print("\n[OK] 実行ファイルのビルドが完了しました。")
 
 
 if __name__ == "__main__":
@@ -70,6 +53,4 @@ if __name__ == "__main__":
         print("[ERROR] エラー: Playwrightがインストールされていません。")
         sys.exit(1)
 
-    result = build_executable()
-    if result is None:
-        sys.exit(1)
+    build_executable()

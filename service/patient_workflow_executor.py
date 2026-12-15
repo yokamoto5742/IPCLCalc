@@ -75,7 +75,7 @@ class PatientWorkflowExecutor:
                 if pdf_path:
                     logger.info(f"PDF保存先: {pdf_path}")
             else:
-                logger.warning("ブラウザを開いたままにします。手動で確認してください。")
+                logger.error("下書き保存に失敗しました")
 
             return save_success, pdf_path
 

@@ -132,7 +132,7 @@ class TestIPCLOrderAutomation:
                     mock_tk.assert_called_once()
                     mock_root.withdraw.assert_called_once()
                     assert automation.progress_window.root is not None
-                    assert automation.progress_window.progress_window is not None
+                    assert automation.progress_window.window is not None
 
     @patch('service.automation_service.Path.mkdir')
     @patch('service.automation_service.load_environment_variables')
@@ -144,12 +144,12 @@ class TestIPCLOrderAutomation:
 
         automation = IPCLOrderAutomation()
         automation.progress_window.progress_label = Mock()
-        automation.progress_window.progress_window = Mock()
+        automation.progress_window.window = Mock()
 
         automation.progress_window.update("テストメッセージ")
 
         automation.progress_window.progress_label.config.assert_called_once_with(text="テストメッセージ")
-        automation.progress_window.progress_window.update.assert_called_once()
+        automation.progress_window.window.update.assert_called_once()
 
     @patch('service.automation_service.Path.mkdir')
     @patch('service.automation_service.load_environment_variables')
@@ -160,12 +160,12 @@ class TestIPCLOrderAutomation:
         mock_load_config.return_value = mock_config
 
         automation = IPCLOrderAutomation()
-        automation.progress_window.progress_window = Mock()
+        automation.progress_window.window = Mock()
         automation.progress_window.root = Mock()
 
         automation.progress_window.close()
 
-        automation.progress_window.progress_window.destroy.assert_called_once()
+        automation.progress_window.window.destroy.assert_called_once()
         automation.progress_window.root.destroy.assert_called_once()
 
     @patch('service.automation_service.Path.mkdir')
@@ -177,7 +177,7 @@ class TestIPCLOrderAutomation:
         mock_load_config.return_value = mock_config
 
         automation = IPCLOrderAutomation()
-        automation.progress_window.progress_window = None
+        automation.progress_window.window = None
         automation.progress_window.root = None
 
         # エラーが発生しないことを確認
@@ -252,6 +252,8 @@ class TestIPCLOrderAutomation:
 
         # 2つのCSVファイルが処理されることを確認
         assert automation.process_csv_file.call_count == 2
+        # 処理後に進捗ウィンドウが直接閉じられることを確認
+        automation.progress_window.close.assert_called_once()
 
     @patch('service.automation_service.load_environment_variables')
     @patch('service.automation_service.load_config')
