@@ -158,6 +158,10 @@ uv run playwright install chromium
 ### Q. ログはどこにありますか
 **A.** `log_dir` の `IPCLCalc.log` です。日付が変わると `IPCLCalc.log.<日付>.log` に切り替わり、`log_retention_days` を過ぎたものは削除されます。
 
+## ライセンス
+
+このプロジェクトのライセンス情報については [LICENSE](docs/LICENSE) を参照してください。
+
 ## 更新履歴
 
 更新履歴は [CHANGELOG.md](docs/CHANGELOG.md) を参照してください。
