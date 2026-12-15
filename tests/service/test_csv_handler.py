@@ -113,6 +113,25 @@ class TestCSVHandler:
         assert len(result) == 1
         assert result[0]['name'] == '山田太郎'
 
+    def test_read_csv_file_utf8_with_non_cp932_char_at_end_has_no_duplicates(self, tmp_path, sample_csv_data):
+        """cp932の読み込みが途中で失敗するUTF-8ファイルでも行が重複しないことを確認"""
+        ascii_row = sample_csv_data[0].copy()
+        ascii_row['name'] = 'patient'
+        last_row = sample_csv_data[0].copy()
+        last_row['name'] = 'あ'
+        rows = [ascii_row] * 300 + [last_row]
+
+        csv_path = tmp_path / "utf8_tail.csv"
+        with open(csv_path, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=ascii_row.keys())
+            writer.writeheader()
+            writer.writerows(rows)
+
+        result = CSVHandler.read_csv_file(csv_path)
+
+        assert len(result) == 301
+        assert result[-1]['name'] == 'あ'
+
     def test_read_csv_file_with_cp932_encoding(self, create_csv_file):
         """CP932エンコーディングのCSVファイルを読み込めることを確認"""
         csv_path = create_csv_file()
