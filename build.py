@@ -16,7 +16,6 @@ def get_playwright_browsers_path():
 
 
 def build_executable():
-    new_version = update_version()
 
     playwright_browsers_path = get_playwright_browsers_path()
 
@@ -55,9 +54,8 @@ def build_executable():
     print("\nPyInstallerを実行中...")
     subprocess.run(command, check=True)
 
-    print(f"\n[OK] 実行ファイルのビルドが完了しました。バージョン: {new_version}")
-
-    return new_version
+    print(f"\n[OK] 実行ファイルのビルドが完了しました。")
+    return None
 
 
 if __name__ == "__main__":
