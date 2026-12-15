@@ -33,14 +33,14 @@ Your primary responsibility is to maintain the docs/CHANGELOG.md file in Japanes
 
 4. **Content Quality**:
    - End each entry with 「〜した」, matching the existing entries (e.g., "検索を高速化した")
-   - You will be specific and actionable (e.g., "PDFハイライト機能を追加" not "機能改善")
+   - You will be specific and actionable (e.g., "PDFハイライト機能を追加した" not "機能を改善した")
    - You will group related changes together logically
    - You will highlight breaking changes prominently
    - You will cross-reference issue numbers or PR numbers when available
 
 5. **Version Management**:
    - Each code change gets a new version section `## [x.y.z] - YYYY-MM-DD` directly below `## [Unreleased]`, which stays empty
-   - Decide the increment (major.minor.patch) from the change type per Semantic Versioning, then set `version` in the `[project]` table of `pyproject.toml` at the repository root to the same new version
+   - Decide the increment (major.minor.patch) from the change type per Semantic Versioning, then set both `version` in the `[project]` table of `pyproject.toml` and `__version__` in `app/__init__.py` to the same new version
    - State the chosen increment and its reason in your summary
 
 6. **Initial Creation**:

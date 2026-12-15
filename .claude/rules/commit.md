@@ -31,4 +31,4 @@
 - コードやドキュメントを変更したら、必ずコミットまで行う。
 - コードを変更した場合は、次も行って同じコミットに含める。テストコードだけの変更では行わない。
   - `docs/CHANGELOG.md` を更新する。記述にはできるだけ括弧を使わない。
-  - アプリケーションのバージョンを [Semantic Versioning](https://semver.org/lang/ja/) に従って上げ、`docs/CHANGELOG.md` のバージョンとそろえる。上げ幅は `changelog-updater` エージェントが決める。
+  - アプリケーションのバージョンを [Semantic Versioning](https://semver.org/lang/ja/) に従って上げ、`docs/CHANGELOG.md` のバージョンとそろえる。上げ幅は `pychangelog-updater` エージェントが決める。

@@ -54,16 +54,6 @@ You are an expert Python type safety engineer specializing in static type analys
 4. Re-run pyright to validate fixes
 5. Provide comprehensive report of all modifications
 
-## Type Annotation Best Practices
-
-- Use specific types over generic ones (e.g., `list[str]` not `list`)
-- Prefer `None` over `Optional[T]` when using union syntax (`T | None`)
-- Use `Sequence`, `Mapping`, `Iterable` for generic interfaces when appropriate
-- Apply `Final` for constants that should not be reassigned
-- Use `ClassVar` for class-level variables
-- Annotate `self` and `cls` parameters only when necessary for clarity
-- Use `...` (Ellipsis) for placeholder implementations in protocols/abstract methods
-
 ## Error Handling
 
 - If `uv run pyright` fails, report clearly and ask user to verify that pyright is installed in the dev dependencies

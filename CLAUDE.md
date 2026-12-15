@@ -12,7 +12,6 @@ IPCL 発注サイトへのレンズ発注を Playwright で自動化する Windo
 ## 注意点
 
 - バージョンを上げるときは `pyproject.toml` と `app/__init__.py` の `__version__` を両方更新し、`docs/CHANGELOG.md` と番号をそろえる。
-- `commit.md` の `changelog-updater` エージェントは、実際には `pychangelog-updater` という名前。
 - Pyright の対象は `app` `service` `utils` `tests` のみで、`widgets` と `main.py` は含まれない。
 - `utils/config.ini` は UTF-8 で読み書きする。frozen 実行時は `sys._MEIPASS` から読む。`Paths` セクションは `C:\Shinseikai\IPCLCalc\...` の絶対パス。
 - ログイン情報 `EMAIL` / `PASSWORD` は `.env` から `utils/config_manager.py` の import 時に読み込む。`.env` は gitignore 対象だが exe には同梱される。
