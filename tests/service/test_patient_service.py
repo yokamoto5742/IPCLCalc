@@ -66,15 +66,36 @@ class TestPatientService:
         """性別選択エラーを適切に処理することを確認"""
         mock_page.locator.side_effect = Exception("Element not found")
 
-        # エラーが発生しても処理が継続することを確認
+        # 最初の方法が失敗しても、別の方法で性別を選択することを確認
         PatientService.fill_patient_info(mock_page, patient_data)
+
+        mock_page.get_by_label.assert_any_call("性別*")
+        mock_page.click.assert_called_once_with('li:has-text("男性")')
+
+    def test_fill_patient_info_raises_when_sex_selection_fails_twice(self, mock_page, patient_data):
+        """性別選択が2つの方法とも失敗した場合に例外を送出することを確認"""
+        mock_page.locator.side_effect = Exception("Element not found")
+        mock_page.click.side_effect = Exception("Option not found")
+
+        with pytest.raises(Exception, match="Option not found"):
+            PatientService.fill_patient_info(mock_page, patient_data)
 
     def test_fill_patient_info_handles_surgery_date_error(self, mock_page, patient_data):
         """手術日入力エラーを適切に処理することを確認"""
         mock_page.get_by_label.side_effect = [Mock(), Exception("Date field error"), Mock()]
 
-        # エラーが発生しても処理が継続することを確認
+        # 最初の方法が失敗しても、別の方法で手術日を入力することを確認
         PatientService.fill_patient_info(mock_page, patient_data)
+
+        mock_page.locator.assert_any_call('input[name*="surgery"]')
+
+    def test_fill_patient_info_raises_when_surgery_date_fails_twice(self, mock_page, patient_data):
+        """手術日入力が2つの方法とも失敗した場合に例外を送出することを確認"""
+        mock_page.get_by_label.return_value.type.side_effect = Exception("Date field error")
+        mock_page.locator.return_value.first.type.side_effect = Exception("Fallback date field error")
+
+        with pytest.raises(Exception, match="Fallback date field error"):
+            PatientService.fill_patient_info(mock_page, patient_data)
 
     def test_fill_birthday_converts_date_format(self, mock_page):
         """誕生日のフォーマット変換が正しく行われることを確認"""
@@ -128,8 +149,8 @@ class TestPatientService:
         mock_input.type.side_effect = ValueError("Invalid date format")
         mock_frame.locator.return_value.first = mock_input
 
-        # 例外が発生しても処理が継続することを確認（ワーニングとして処理）
-        PatientService.fill_birthday(mock_page, birthday)
+        with pytest.raises(ValueError, match="Invalid date format"):
+            PatientService.fill_birthday(mock_page, birthday)
 
     def test_fill_birthday_handles_frame_not_found(self, mock_page):
         """フレームが見つからない場合を適切に処理することを確認"""
@@ -141,8 +162,8 @@ class TestPatientService:
         mock_frame.locator.return_value.first = mock_input
         mock_page.frame_locator.return_value = mock_frame
 
-        # 例外が発生しても処理が継続することを確認（ワーニング出力のみ）
-        PatientService.fill_birthday(mock_page, birthday)
+        with pytest.raises(Exception, match="Frame not found"):
+            PatientService.fill_birthday(mock_page, birthday)
 
     def test_fill_patient_info_with_empty_data(self, mock_page):
         """空のデータでも処理が実行されることを確認"""
