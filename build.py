@@ -3,7 +3,6 @@ import subprocess
 import sys
 
 from pathlib import Path
-from scripts.version_manager import update_version
 
 
 def get_playwright_browsers_path():
