@@ -1,7 +1,5 @@
 from unittest.mock import Mock, patch
 
-import pytest
-
 from widgets.progress_window import ProgressWindow
 
 

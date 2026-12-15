@@ -13,27 +13,21 @@ class SaveService:
         self.pdf_dir = pdf_dir
         self.calculated_dir = calculated_dir
 
-    def click_save_pdf_button(self, page: Page, patient_id: str, patient_name: str) -> str:
+    def click_save_pdf_button(self, page: Page, patient_id: str) -> None:
         frame = page.frame_locator('#calculatorFrame')
 
-        try:
-            with page.expect_download() as download_info:
-                frame.locator('a:has(i.far.fa-file-pdf)').click()
+        with page.expect_download() as download_info:
+            frame.locator('a:has(i.far.fa-file-pdf)').click()
 
-            download = download_info.value
+        download = download_info.value
 
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-            pdf_filename = f"IPCLdata_ID{patient_id}_{timestamp}.pdf"
-            pdf_path = self.pdf_dir / pdf_filename
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        pdf_filename = f"IPCLdata_ID{patient_id}_{timestamp}.pdf"
+        pdf_path = self.pdf_dir / pdf_filename
 
-            download.save_as(pdf_path)
+        download.save_as(pdf_path)
 
-            logger.info(f"計算結果のPDFファイルを保存しました: {pdf_path}")
-            return str(pdf_path)
-
-        except Exception as e:
-            logger.error(f"PDF保存中にエラーが発生しました: {e}")
-            raise
+        logger.info(f"計算結果のPDFファイルを保存しました: {pdf_path}")
 
     @staticmethod
     def save_input(page: Page):

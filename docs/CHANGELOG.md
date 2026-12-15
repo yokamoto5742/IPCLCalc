@@ -7,6 +7,31 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+### 追加
+- 設定 Settings.file_retention_days を追加し、calculated・error・pdf フォルダの古いファイルを残す日数を指定できるようにした
+- 既定値は従来どおり 7 日とした
+
+### 変更
+- 古いファイルの削除をログの初期化から切り離し、main から明示的に呼ぶようにした
+- PDF の保存先に設定 Paths.pdf_dir を使うようにした。以前は csv_dir の下に pdf フォルダを作っていたが、パスの値は同じである
+- ログの出力先に設定 Paths.log_dir を使うようにした。以前は exe 実行時に _internal/logs に出力されていた
+- 設定ファイルの読み込みをキャッシュし、config.ini を 1 回だけ読むようにした
+- .env の読み込みは import 時の 1 回だけにした
+- 同じ例外が 3 か所で捕捉されて最大 3 回ログに出ていたのを、PatientWorkflowExecutor.execute の 1 か所にまとめた
+- 使われていない戻り値と引数を整理した
+- execute は成否の bool だけを返すようにした
+- click_save_pdf_button から patient_name 引数と戻り値を削除した
+- process_csv_file から all_success を削除した
+
+### 修正
+- EMAIL と PASSWORD が .env に未設定のとき、None のまま入力されて原因の分かりにくいエラーになっていた不具合を修正した
+- 未設定のときは起動時に日本語のメッセージを表示して停止するようにした
+
+### 削除
+- どこからも呼ばれていない save_config を削除した
+- 不要になった設定キー LOGGING.log_directory を削除した
+
 ## [1.0.4] - 2026-12-15
 ### 修正
 - 眼の値が両眼・右眼・左眼以外のとき、何も入力せずに処理が進んで入力漏れのまま下書き保存されていた不具合を修正した

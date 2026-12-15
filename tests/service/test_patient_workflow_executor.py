@@ -28,7 +28,7 @@ def executor() -> PatientWorkflowExecutor:
 
 
 def test_execute_returns_true_when_all_steps_succeed(executor, patient_data):
-    success, _ = executor.execute(Mock(), 1, 1, patient_data)
+    success = executor.execute(Mock(), 1, 1, patient_data)
 
     assert success is True
 
@@ -38,7 +38,7 @@ def test_execute_returns_false_when_sex_selection_fails(executor, patient_data):
     page.locator.side_effect = Exception("性別の選択肢が見つからない")
     page.click.side_effect = Exception("性別の選択肢が見つからない")
 
-    success, _ = executor.execute(page, 1, 1, patient_data)
+    success = executor.execute(page, 1, 1, patient_data)
 
     assert success is False
     executor.save_service.save_draft.assert_not_called()
@@ -49,7 +49,7 @@ def test_execute_returns_false_when_surgery_date_input_fails(executor, patient_d
     page.get_by_label.return_value.type.side_effect = Exception("手術日の入力欄が見つからない")
     page.locator.return_value.first.type.side_effect = Exception("手術日の入力欄が見つからない")
 
-    success, _ = executor.execute(page, 1, 1, patient_data)
+    success = executor.execute(page, 1, 1, patient_data)
 
     assert success is False
     executor.save_service.save_draft.assert_not_called()
@@ -59,7 +59,7 @@ def test_execute_returns_false_when_birthday_input_fails(executor, patient_data)
     page = Mock()
     page.frame_locator.return_value.locator.return_value.first.type.side_effect = Exception("誕生日の入力欄が見つからない")
 
-    success, _ = executor.execute(page, 1, 1, patient_data)
+    success = executor.execute(page, 1, 1, patient_data)
 
     assert success is False
     executor.save_service.save_draft.assert_not_called()

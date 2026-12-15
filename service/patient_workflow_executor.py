@@ -1,5 +1,4 @@
 import logging
-from pathlib import Path
 
 from playwright.sync_api import Page
 
@@ -21,7 +20,7 @@ class PatientWorkflowExecutor:
         save_service: SaveService,
         progress_window: ProgressWindow,
         timeout: int = 5000,
-    ):
+    ) -> None:
         self.auth_service = auth_service
         self.patient_service = patient_service
         self.lens_calculator_service = lens_calculator_service
@@ -29,8 +28,7 @@ class PatientWorkflowExecutor:
         self.progress_window = progress_window
         self.timeout = timeout
 
-    def execute(self, page: Page, idx: int, total: int, data: dict) -> tuple[bool, Path | None]:
-        pdf_path = None
+    def execute(self, page: Page, idx: int, total: int, data: dict) -> bool:
         page.set_default_timeout(self.timeout)
 
         try:
@@ -62,7 +60,7 @@ class PatientWorkflowExecutor:
             self.lens_calculator_service.click_calculate_button(page)
 
             self.progress_window.update(f"[{idx}/{total}] 計算結果のPDFファイルを保存中...")
-            pdf_path = self.save_service.click_save_pdf_button(page, data['id'], data['name'])
+            self.save_service.click_save_pdf_button(page, data['id'])
 
             self.progress_window.update(f"[{idx}/{total}] 入力したデータを保存中...")
             self.save_service.save_input(page)
@@ -72,12 +70,10 @@ class PatientWorkflowExecutor:
 
             if save_success:
                 self.progress_window.update(f"[{idx}/{total}] 注文の下書きが保存されました")
-                if pdf_path:
-                    logger.info(f"PDF保存先: {pdf_path}")
             else:
                 logger.error("下書き保存に失敗しました")
 
-            return save_success, pdf_path
+            return save_success
 
         except Exception as e:
             error_msg = f"[{idx}/{total}] 処理中にエラーが発生しました: {e}"
@@ -86,4 +82,4 @@ class PatientWorkflowExecutor:
             logger.error(
                 f"エラー発生時の患者情報 - ID: {data.get('id')}, 名前: {data.get('name')}, 眼: {data.get('eye')}"
             )
-            return False, None
+            return False

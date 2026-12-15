@@ -54,7 +54,8 @@ class TestSaveService:
         mock_download_context.value = mock_download
         mock_page.expect_download.return_value = mock_download_context
 
-        result = save_service.click_save_pdf_button(mock_page, "P12345", "山田太郎")
+        save_service.click_save_pdf_button(mock_page, "P12345")
+        result = str(mock_download.save_as.call_args.args[0])
 
         # PDFボタンがクリックされたことを確認
         mock_frame.locator.assert_called_once_with('a:has(i.far.fa-file-pdf)')
@@ -65,9 +66,8 @@ class TestSaveService:
         assert result.startswith(str(pdf_dir))
         assert "IPCLdata_IDP12345" in result
 
-    def test_click_save_pdf_button_filename_format(self, save_service, mock_page, temp_dirs):
+    def test_click_save_pdf_button_filename_format(self, save_service, mock_page):
         """PDFファイル名のフォーマットが正しいことを確認"""
-        pdf_dir, _ = temp_dirs
         mock_frame = Mock()
         mock_page.frame_locator.return_value = mock_frame
 
@@ -83,7 +83,8 @@ class TestSaveService:
 
         with patch('service.save_service.datetime') as mock_datetime:
             mock_datetime.now.return_value.strftime.return_value = '20240115_120000'
-            result = save_service.click_save_pdf_button(mock_page, "TEST001", "テスト患者")
+            save_service.click_save_pdf_button(mock_page, "TEST001")
+            result = str(mock_download.save_as.call_args.args[0])
 
         expected_filename = "IPCLdata_IDTEST001_20240115_120000.pdf"
         assert expected_filename in result
@@ -99,7 +100,7 @@ class TestSaveService:
         mock_page.expect_download.return_value = mock_download_context
 
         with pytest.raises(Exception, match="Download failed"):
-            save_service.click_save_pdf_button(mock_page, "P001", "患者名")
+            save_service.click_save_pdf_button(mock_page, "P001")
 
     def test_save_input_clicks_save_button(self, mock_page):
         """入力保存ボタンがクリックされることを確認"""
@@ -173,7 +174,7 @@ class TestSaveService:
 
     def test_move_csv_to_calculated_moves_file(self, save_service, temp_dirs, tmp_path):
         """CSVファイルがcalculatedディレクトリに移動されることを確認"""
-        pdf_dir, calculated_dir = temp_dirs
+        _, calculated_dir = temp_dirs
 
         # テストCSVファイルを作成
         csv_path = tmp_path / "test_data.csv"
@@ -187,7 +188,7 @@ class TestSaveService:
 
     def test_move_csv_to_calculated_creates_directory(self, save_service, temp_dirs, tmp_path):
         """calculatedディレクトリが存在しない場合に作成されることを確認"""
-        pdf_dir, calculated_dir = temp_dirs
+        _, calculated_dir = temp_dirs
 
         # ディレクトリを削除
         calculated_dir.rmdir()
@@ -204,7 +205,7 @@ class TestSaveService:
 
     def test_move_csv_to_calculated_overwrites_existing_file(self, save_service, temp_dirs, tmp_path):
         """同名ファイルが存在する場合に上書きされることを確認"""
-        pdf_dir, calculated_dir = temp_dirs
+        _, calculated_dir = temp_dirs
 
         # 既存ファイルを作成
         existing_file = calculated_dir / "test_data.csv"
@@ -218,23 +219,3 @@ class TestSaveService:
 
         # ファイルが上書きされたことを確認
         assert existing_file.read_text() == "new,data\n5,6"
-
-    def test_click_save_pdf_button_with_special_characters_in_name(self, save_service, mock_page, temp_dirs):
-        """特殊文字を含む患者名でPDFが保存できることを確認"""
-        pdf_dir, _ = temp_dirs
-        mock_frame = Mock()
-        mock_page.frame_locator.return_value = mock_frame
-
-        mock_download = Mock()
-        mock_download.path.return_value = "/tmp/download.pdf"
-        mock_download.suggested_filename = "report.pdf"
-
-        mock_download_context = MagicMock()
-        mock_download_context.__enter__.return_value = mock_download_context
-        mock_download_context.__exit__.return_value = None
-        mock_download_context.value = mock_download
-        mock_page.expect_download.return_value = mock_download_context
-
-        result = save_service.click_save_pdf_button(mock_page, "P001", "患者・名前（テスト）")
-
-        assert "IPCLdata_IDP001" in result

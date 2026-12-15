@@ -15,7 +15,7 @@ class BrowserManager:
 
     def _setup_playwright_path(self):
         if getattr(sys, 'frozen', False):
-            base_path = Path(sys._MEIPASS)
+            base_path = Path(getattr(sys, '_MEIPASS'))
             playwright_browsers = base_path / 'playwright' / 'driver' / 'package' / '.local-browsers'
             if playwright_browsers.exists():
                 os.environ['PLAYWRIGHT_BROWSERS_PATH'] = str(playwright_browsers)

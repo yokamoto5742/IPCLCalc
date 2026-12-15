@@ -9,6 +9,40 @@ from main import main
 class TestMain:
     """Test suite for main() function"""
 
+    @pytest.fixture(autouse=True)
+    def mock_startup(self):
+        """実際のログ出力先や業務データのフォルダに触れないよう差し替える"""
+        with patch('main.setup_logging') as mock_setup_logging, \
+                patch('main.cleanup_old_files') as mock_cleanup:
+            yield mock_setup_logging, mock_cleanup
+
+    @patch('main.subprocess.Popen')
+    @patch('main.launch_draft_page')
+    @patch('main.IPCLOrderAutomation')
+    def test_main_sets_up_logging_and_cleans_up_old_files(
+        self,
+        mock_automation_class,
+        mock_launch_draft,
+        mock_popen,
+        mock_startup
+    ):
+        """設定の log_dir でログを初期化し、業務データの古いファイルを明示的に削除することを確認"""
+        mock_setup_logging, mock_cleanup = mock_startup
+
+        main()
+
+        mock_setup_logging.assert_called_once_with(
+            log_dir=Path(r'C:\Shinseikai\IPCLCalc\logs'), log_retention_days=7
+        )
+        mock_cleanup.assert_called_once_with(
+            [
+                Path(r'C:\Shinseikai\IPCLCalc\csv\calculated'),
+                Path(r'C:\Shinseikai\IPCLCalc\csv\error'),
+                Path(r'C:\Shinseikai\IPCLCalc\csv\pdf'),
+            ],
+            7,
+        )
+
     @patch('main.subprocess.Popen')
     @patch('main.launch_draft_page')
     @patch('main.IPCLOrderAutomation')

@@ -2,6 +2,7 @@ import configparser
 import logging
 import os
 import sys
+from functools import cache
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -12,7 +13,7 @@ logger = logging.getLogger(__name__)
 def get_config_path():
     if getattr(sys, 'frozen', False):
         # PyInstallerでビルドされた実行ファイルの場合
-        base_path = sys._MEIPASS
+        base_path = getattr(sys, '_MEIPASS')
     else:
         # 通常のPythonスクリプトとして実行される場合
         base_path = os.path.dirname(__file__)
@@ -36,6 +37,7 @@ def load_environment_variables():
 load_environment_variables()
 
 
+@cache
 def load_config() -> configparser.ConfigParser:
     config = configparser.ConfigParser()
     try:
@@ -50,13 +52,12 @@ def load_config() -> configparser.ConfigParser:
     return config
 
 
-def save_config(config: configparser.ConfigParser):
-    try:
-        with open(CONFIG_PATH, 'w', encoding='utf-8') as configfile:
-            config.write(configfile)
-    except IOError as e:
-        logger.error(f"設定ファイルの保存中にエラーが発生しました: {e}")
-        raise
+def get_credentials() -> tuple[str, str]:
+    email = os.getenv('EMAIL')
+    password = os.getenv('PASSWORD')
+    if not email or not password:
+        raise ValueError("ログイン情報 EMAIL と PASSWORD が .env に設定されていません")
+    return email, password
 
 
 def get_log_level() -> str:

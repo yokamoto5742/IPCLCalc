@@ -1,5 +1,4 @@
 import logging
-import os
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -11,27 +10,25 @@ from service.lens_calculator_service import LensCalculatorService
 from service.patient_service import PatientService
 from service.patient_workflow_executor import PatientWorkflowExecutor
 from service.save_service import SaveService
-from utils.config_manager import load_config, load_environment_variables
+from utils.config_manager import get_credentials, load_config
 from widgets.progress_window import ProgressWindow
 
 logger = logging.getLogger(__name__)
 
 
 class IPCLOrderAutomation:
-    def __init__(self):
-        load_environment_variables()
+    def __init__(self) -> None:
+        email, password = get_credentials()
         config = load_config()
 
         self.csv_dir = Path(config.get('Paths', 'csv_dir'))
         self.calculated_dir = Path(config.get('Paths', 'calculated_dir'))
         self.error_dir = Path(config.get('Paths', 'error_dir'))
-        self.pdf_dir = self.csv_dir / 'pdf'
-        self.pdf_dir.mkdir(exist_ok=True)
+        self.pdf_dir = Path(config.get('Paths', 'pdf_dir'))
+        self.pdf_dir.mkdir(parents=True, exist_ok=True)
         logger.info(f"PDFダウンロード先: {self.pdf_dir}")
 
         base_url = config.get('URL', 'base_url')
-        email = os.getenv('EMAIL')
-        password = os.getenv('PASSWORD')
         headless = config.getboolean('Settings', 'headless')
         timeout = config.getint('Settings', 'timeout')
 
@@ -73,15 +70,7 @@ class IPCLOrderAutomation:
             page = self.browser_manager.create_page(context)
 
             try:
-                save_success, _ = self.workflow_executor.execute(page, idx, total, data)
-                return save_success
-
-            except Exception as e:
-                error_msg = f"エラーが発生しました: {e}"
-                logger.exception(error_msg)
-                self.progress_window.update(f"[ERROR] {error_msg}")
-                return False
-
+                return self.workflow_executor.execute(page, idx, total, data)
             finally:
                 browser.close()
 
@@ -92,20 +81,17 @@ class IPCLOrderAutomation:
             all_data = self._read_csv_data(csv_path)
         except Exception as e:
             logger.exception(f"CSVファイルの読み込み中にエラーが発生しました: {e}")
-            self.progress_window.update(f"[ERROR] CSVファイルの読み込みに失敗しました")
+            self.progress_window.update("[ERROR] CSVファイルの読み込みに失敗しました")
             self.save_service.move_csv_to_error(csv_path, self.error_dir)
             return
 
-        all_success = True
         failed_count = 0
 
         for idx, data in enumerate(all_data, 1):
-            success = self._process_single_record(idx, len(all_data), data)
-            if not success:
-                all_success = False
+            if not self._process_single_record(idx, len(all_data), data):
                 failed_count += 1
 
-        if all_success:
+        if failed_count == 0:
             self.save_service.move_csv_to_calculated(csv_path)
         else:
             self.save_service.move_csv_to_error(csv_path, self.error_dir)
