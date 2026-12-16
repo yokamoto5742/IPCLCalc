@@ -104,13 +104,14 @@ class TestPatientService:
         mock_frame = Mock()
         mock_page.frame_locator.return_value = mock_frame
         mock_input = Mock()
-        mock_frame.locator.return_value.first = mock_input
+        mock_frame.locator.return_value = mock_input
 
         patient_service.fill_birthday(mock_page, birthday)
 
         # yyyy/mm/dd形式に変換されてtypeで入力されることを確認
         mock_input.click.assert_called_once()
         mock_input.type.assert_called_once_with('1980/05/15', delay=100)
+        mock_frame.locator.assert_called_once_with('#orderdetail-date_of_birth')
 
     def test_fill_birthday_presses_enter(self, mock_page):
         """誕生日入力後にEnterキーが押されることを確認"""
@@ -119,7 +120,7 @@ class TestPatientService:
         mock_frame = Mock()
         mock_page.frame_locator.return_value = mock_frame
         mock_input = Mock()
-        mock_frame.locator.return_value.first = mock_input
+        mock_frame.locator.return_value = mock_input
 
         patient_service.fill_birthday(mock_page, birthday)
 
@@ -132,7 +133,7 @@ class TestPatientService:
         mock_frame = Mock()
         mock_page.frame_locator.return_value = mock_frame
         mock_input = Mock()
-        mock_frame.locator.return_value.first = mock_input
+        mock_frame.locator.return_value = mock_input
 
         patient_service.fill_birthday(mock_page, birthday)
 
@@ -147,7 +148,7 @@ class TestPatientService:
         mock_page.frame_locator.return_value = mock_frame
         mock_input = Mock()
         mock_input.type.side_effect = ValueError("Invalid date format")
-        mock_frame.locator.return_value.first = mock_input
+        mock_frame.locator.return_value = mock_input
 
         with pytest.raises(ValueError, match="Invalid date format"):
             patient_service.fill_birthday(mock_page, birthday)
@@ -159,7 +160,7 @@ class TestPatientService:
         mock_frame = Mock()
         mock_input = Mock()
         mock_input.type.side_effect = Exception("Frame not found")
-        mock_frame.locator.return_value.first = mock_input
+        mock_frame.locator.return_value = mock_input
         mock_page.frame_locator.return_value = mock_frame
 
         with pytest.raises(Exception, match="Frame not found"):
@@ -187,7 +188,7 @@ class TestPatientService:
         mock_frame = Mock()
         mock_page.frame_locator.return_value = mock_frame
         mock_input = Mock()
-        mock_frame.locator.return_value.first = mock_input
+        mock_frame.locator.return_value = mock_input
 
         patient_service.fill_birthday(mock_page, birthday)
 

@@ -38,7 +38,7 @@ def _fill_surgery_date(page: Page, surgery_date: str) -> None:
 def fill_birthday(page: Page, birthday: str) -> None:
     frame = page.frame_locator('#calculatorFrame')
     birthday_formatted = _convert_date_format(birthday)
-    _type_date(frame.locator('input[placeholder="dd/mm/yyyy"]').first, birthday_formatted)
+    _type_date(frame.locator('#orderdetail-date_of_birth'), birthday_formatted)
     logger.info(f"誕生日を入力しました: {birthday_formatted}")
 
 

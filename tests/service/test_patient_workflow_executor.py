@@ -61,7 +61,7 @@ def test_execute_returns_false_when_surgery_date_input_fails(executor, patient_d
 
 def test_execute_returns_false_when_birthday_input_fails(executor, patient_data):
     page = Mock()
-    page.frame_locator.return_value.locator.return_value.first.type.side_effect = Exception("誕生日の入力欄が見つからない")
+    page.frame_locator.return_value.locator.return_value.type.side_effect = Exception("誕生日の入力欄が見つからない")
 
     success = executor.execute(page, 1, 1, patient_data)
 
