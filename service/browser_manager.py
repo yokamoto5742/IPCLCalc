@@ -1,27 +1,10 @@
-import logging
-import os
-import sys
-from pathlib import Path
-
 from playwright.sync_api import Browser, Playwright
-
-logger = logging.getLogger(__name__)
 
 
 class BrowserManager:
-    def __init__(self, headless: bool = True):
+    def __init__(self, headless: bool = True, channel: str = 'msedge'):
         self.headless = headless
-        self._setup_playwright_path()
-
-    def _setup_playwright_path(self):
-        if getattr(sys, 'frozen', False):
-            base_path = Path(getattr(sys, '_MEIPASS'))
-            playwright_browsers = base_path / 'playwright' / 'driver' / 'package' / '.local-browsers'
-            if playwright_browsers.exists():
-                os.environ['PLAYWRIGHT_BROWSERS_PATH'] = str(playwright_browsers)
-                logger.info(f"Playwrightブラウザパス設定: {playwright_browsers}")
-            else:
-                logger.warning(f"Playwrightブラウザパスが見つかりません: {playwright_browsers}")
+        self.channel = channel
 
     def create_browser(self, playwright: Playwright) -> Browser:
-        return playwright.chromium.launch(headless=self.headless)
+        return playwright.chromium.launch(channel=self.channel, headless=self.headless)

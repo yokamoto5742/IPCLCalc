@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+### 追加
+- 設定 Settings.browser_channel を追加し、自動入力に使うブラウザを選べるようにした
+- 既定値は msedge で、chrome に変えると Google Chrome を使う
+
+### 変更
+- 自動入力に、exe に同梱した Chromium ではなく、PC にインストール済みの Microsoft Edge を使うようにした
+- exe のビルドで Chromium を同梱しなくなり、配布サイズが約 1GB 小さくなった
+- 配布先の PC には Microsoft Edge が必要になった。Edge がない PC では browser_channel を chrome に変えて Google Chrome を使う
+- README と CLAUDE.md の記述を新しい仕様に合わせて更新した
+
 ## [1.1.3] - 2026-12-16
 ### 修正
 - 発注サイトの誕生日入力欄のプレースホルダーが dd/mm/yyyy から yyyy/mm/dd に変わったため、欄が見つからずタイムアウトしていた不具合を修正した

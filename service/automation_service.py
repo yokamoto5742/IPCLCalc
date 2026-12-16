@@ -28,10 +28,11 @@ class IPCLOrderAutomation:
 
         base_url = config.get('URL', 'base_url')
         headless = config.getboolean('Settings', 'headless')
+        browser_channel = config.get('Settings', 'browser_channel')
         timeout = config.getint('Settings', 'timeout')
 
         self.progress_window = ProgressWindow()
-        self.browser_manager = BrowserManager(headless)
+        self.browser_manager = BrowserManager(headless, browser_channel)
 
         auth_service = AuthService(base_url, email, password)
         save_service = SaveService(self.pdf_dir, self.calculated_dir)

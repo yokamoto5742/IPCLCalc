@@ -11,7 +11,7 @@ IPCL 発注サイトへのレンズ発注を自動化する Windows 向けアプ
 - **処理結果でファイルを仕分け**: 全件成功した CSV は `calculated_dir` へ、失敗があった CSV は `error_dir` へ移動します。
 - **進捗が見える**: tkinter の進捗ウィンドウで、現在の件数と処理内容を表示します。
 - **後片付けも自動**: 保存期間を過ぎた CSV・PDF とログを起動時に削除します。
-- **単体 exe 配布に対応**: PyInstaller で Chromium を同梱した exe を作れます。
+- **単体 exe 配布に対応**: PyInstaller で exe を作れます。ブラウザは同梱せず、PC にインストール済みの Edge を使います。
 
 ## インストール方法
 
@@ -19,6 +19,7 @@ IPCL 発注サイトへのレンズ発注を自動化する Windows 向けアプ
    - Windows
    - Python 3.13 以上
    - [uv](https://docs.astral.sh/uv/)
+   - Microsoft Edge (発注の自動入力に使います。Windows に標準で入っています)
    - Google Chrome (処理後に下書き一覧を開くために使います)
 2. 依存関係をインストールします。
 
@@ -26,20 +27,14 @@ IPCL 発注サイトへのレンズ発注を自動化する Windows 向けアプ
    uv sync
    ```
 
-3. Playwright の Chromium をインストールします。
-
-   ```bash
-   uv run playwright install chromium
-   ```
-
-4. リポジトリのルートに `.env` を作成し、発注サイトのログイン情報を書きます。
+3. リポジトリのルートに `.env` を作成し、発注サイトのログイン情報を書きます。
 
    ```env
    EMAIL=<ログインID>
    PASSWORD=<パスワード>
    ```
 
-5. `utils/config.ini` を環境に合わせて編集します。フォルダは事前に作成しておきます。`pdf_dir` とログの保存先は、なければ自動で作成されます。
+4. `utils/config.ini` を環境に合わせて編集します。フォルダは事前に作成しておきます。`pdf_dir` とログの保存先は、なければ自動で作成されます。
 
    | セクション | キー | 既定値 | 内容 |
    |---|---|---|---|
@@ -49,6 +44,7 @@ IPCL 発注サイトへのレンズ発注を自動化する Windows 向けアプ
    | `Paths` | `pdf_dir` | `C:\Shinseikai\IPCLCalc\csv\pdf` | PDF の保存先 |
    | `Paths` | `log_dir` | `C:\Shinseikai\IPCLCalc\logs` | ログの保存先 |
    | `Settings` | `headless` | `True` | `False` にするとブラウザを表示する |
+   | `Settings` | `browser_channel` | `msedge` | 自動入力に使うブラウザ。`chrome` にすると Google Chrome を使う |
    | `Settings` | `timeout` | `5000` | 画面操作のタイムアウト (ミリ秒) |
    | `Settings` | `file_retention_days` | `7` | CSV・PDF の保持日数 |
    | `LOGGING` | `log_level` | `INFO` | ログレベル |
@@ -59,7 +55,7 @@ IPCL 発注サイトへのレンズ発注を自動化する Windows 向けアプ
 
    `config.ini` は UTF-8 で保存します。
 
-6. 初回起動します。手順は「使い方」を参照してください。
+5. 初回起動します。手順は「使い方」を参照してください。
 
 ### 開発者向けコマンド
 
@@ -75,7 +71,7 @@ uv run pytest tests/ -v --tb=short
 uv run pyright
 ```
 
-exe をビルドします。Playwright の Chromium が `%LOCALAPPDATA%\ms-playwright` にある必要があります。`config.ini` と `.env` は exe に同梱されます。
+exe をビルドします。ブラウザは同梱しないため、配布先の PC に `browser_channel` のブラウザが必要です。`config.ini` と `.env` は exe に同梱されます。
 
 ```bash
 uv run python build.py
@@ -143,14 +139,7 @@ timeout=10000
 ```
 
 ### Q. ブラウザが起動しません
-**A.** Chromium が未インストールです。次のコマンドで入れてください。exe 版では、ビルド時に Chromium が同梱されていないと起動できません。
-
-```bash
-uv run playwright install chromium
-```
-
-### Q. ビルドで「Chromiumブラウザが見つかりません」と表示されます
-**A.** `%LOCALAPPDATA%\ms-playwright` に Chromium がありません。前項のコマンドで Chromium を入れてから、もう一度ビルドしてください。
+**A.** `config.ini` の `browser_channel` のブラウザがインストールされていない可能性があります。既定の `msedge` では Microsoft Edge を使います。Edge が使えない PC では、Google Chrome を入れて `browser_channel=chrome` に変えてください。
 
 ### Q. 下書き一覧の Chrome が開きません
 **A.** `chrome_path` に Chrome がなければ `chrome_x86_path` を使います。どちらも違う場所の場合は、`config.ini` の `[Chrome]` を実際のインストール先に直してください。
