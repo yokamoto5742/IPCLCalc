@@ -108,9 +108,9 @@ class TestPatientService:
 
         patient_service.fill_birthday(mock_page, birthday)
 
-        # dd/mm/yyyy形式に変換されてtypeで入力されることを確認
+        # yyyy/mm/dd形式に変換されてtypeで入力されることを確認
         mock_input.click.assert_called_once()
-        mock_input.type.assert_called_once_with('15/05/1980', delay=100)
+        mock_input.type.assert_called_once_with('1980/05/15', delay=100)
 
     def test_fill_birthday_presses_enter(self, mock_page):
         """誕生日入力後にEnterキーが押されることを確認"""
@@ -178,9 +178,9 @@ class TestPatientService:
         mock_page.get_by_label.assert_any_call("患者ID")
 
     @pytest.mark.parametrize("birthday,expected", [
-        ('20000101', '01/01/2000'),
-        ('19991231', '31/12/1999'),
-        ('19850615', '15/06/1985'),
+        ('20000101', '2000/01/01'),
+        ('19991231', '1999/12/31'),
+        ('19850615', '1985/06/15'),
     ])
     def test_fill_birthday_date_conversion_parametrized(self, mock_page, birthday, expected):
         """様々な誕生日フォーマットの変換を確認"""

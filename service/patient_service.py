@@ -54,5 +54,5 @@ def _convert_date_format(date_value):
         year = date_str[0:4]
         month = date_str[4:6]
         day = date_str[6:8]
-        return f"{day}/{month}/{year}"
+        return f"{year}/{month}/{day}"
     return str(date_value)

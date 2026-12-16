@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-16
+### 修正
+- 手術日と誕生日の入力値が dd/mm/yyyy 形式になっていた不具合を修正した
+- CSV の 8 桁の日付 yyyymmdd を、発注サイトの入力形式に合わせて yyyy/mm/dd 形式に変換するようにした
+
 ## [1.1.1] - 2026-12-15
 ### 変更
 - 状態を持たず staticmethod だけだった PatientService、LensCalculatorService、CSVHandler をモジュール関数にした
