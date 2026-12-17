@@ -25,7 +25,8 @@ def main() -> None:
 
     try:
         automation = IPCLOrderAutomation()
-        automation.process_all_csv_files()
+        if not automation.process_all_csv_files():
+            return
         launch_draft_page()
         subprocess.Popen(['explorer', str(automation.pdf_dir)])
     except Exception as e:

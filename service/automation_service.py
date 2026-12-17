@@ -81,6 +81,11 @@ class IPCLOrderAutomation:
         failed_count = 0
 
         for idx, data in enumerate(all_data, 1):
+            if self.progress_window.cancelled:
+                # 途中まで下書き保存済みのため、そのまま再実行されないようエラーフォルダに移す
+                logger.warning(f"処理が中止されたため、{csv_path.name} をエラーフォルダに移動します")
+                self.save_service.move_csv_to_error(csv_path, self.error_dir)
+                return
             if not self._process_single_record(idx, len(all_data), data):
                 failed_count += 1
 
@@ -100,12 +105,13 @@ class IPCLOrderAutomation:
 
         logger.info(f"処理完了: {csv_path.name}")
 
-    def process_all_csv_files(self):
+    def process_all_csv_files(self) -> bool:
+        """進行状況ウィンドウを閉じて中止された場合は False を返す"""
         csv_files = list(self.csv_dir.glob('IPCLdata_*.csv'))
 
         if not csv_files:
             logger.warning("処理するCSVファイルが見つかりませんでした")
-            return
+            return True
 
         self.progress_window.create()
 
@@ -114,13 +120,20 @@ class IPCLOrderAutomation:
             self.progress_window.update(f"{len(csv_files)}件のCSVファイルを処理します")
 
             for idx, csv_file in enumerate(csv_files, 1):
+                if self.progress_window.cancelled:
+                    break
                 logger.info(f"[{idx}/{len(csv_files)}件目を処理中…]")
                 self.progress_window.update(f"[{idx}/{len(csv_files)}件目のファイルを処理中…]\n{csv_file.name}")
                 self.process_csv_file(csv_file)
 
+            if self.progress_window.cancelled:
+                logger.warning("進行状況ウィンドウが閉じられたため、処理を中止しました")
+                return False
+
             logger.info("すべてのファイルの処理が完了しました")
             logger.info(f"PDFの保存先: {self.pdf_dir}")
             self.progress_window.update(f"すべてのファイルの処理が完了しました\n\nPDFの保存先:\n{self.pdf_dir}")
+            return True
 
         finally:
             self.progress_window.close()

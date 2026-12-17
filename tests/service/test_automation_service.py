@@ -124,12 +124,46 @@ class TestIPCLOrderAutomation:
         (automation.csv_dir / "IPCLdata_001.csv").write_text("test")
         (automation.csv_dir / "IPCLdata_002.csv").write_text("test")
         automation.process_csv_file = Mock()
-        automation.progress_window = Mock()
+        automation.progress_window = Mock(cancelled=False)
 
-        automation.process_all_csv_files()
+        assert automation.process_all_csv_files() is True
 
         assert automation.process_csv_file.call_count == 2
         automation.progress_window.close.assert_called_once()
+
+    def test_process_all_csv_files_stops_when_cancelled(self, automation):
+        """進行状況ウィンドウが閉じられたら残りのファイルを処理せず False を返すことを確認"""
+        (automation.csv_dir / "IPCLdata_001.csv").write_text("test")
+        (automation.csv_dir / "IPCLdata_002.csv").write_text("test")
+        automation.progress_window = Mock(cancelled=False)
+
+        def cancel_after_first_file(csv_path):
+            automation.progress_window.cancelled = True
+
+        automation.process_csv_file = Mock(side_effect=cancel_after_first_file)
+
+        assert automation.process_all_csv_files() is False
+
+        assert automation.process_csv_file.call_count == 1
+        automation.progress_window.close.assert_called_once()
+
+    def test_process_csv_file_moves_to_error_when_cancelled(self, automation, mock_read_csv, tmp_path):
+        """レコードの途中で中止されたら残りを処理せずエラーフォルダへ移動することを確認"""
+        mock_read_csv.return_value = [{'id': '1'}, {'id': '2'}]
+        automation.save_service = Mock()
+
+        def cancel_after_first_record(idx, total, data):
+            automation.progress_window.cancelled = True
+            return True
+
+        automation._process_single_record = Mock(side_effect=cancel_after_first_record)
+        csv_path = tmp_path / "test.csv"
+
+        automation.process_csv_file(csv_path)
+
+        assert automation._process_single_record.call_count == 1
+        automation.save_service.move_csv_to_error.assert_called_once_with(csv_path, automation.error_dir)
+        automation.save_service.move_csv_to_calculated.assert_not_called()
 
     def test_process_all_csv_files_handles_no_files(self, automation, caplog):
         """CSVファイルが見つからない場合の処理を確認"""

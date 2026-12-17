@@ -119,8 +119,8 @@ class TestProgressWindow:
     @patch('widgets.progress_window.tk.Tk')
     @patch('widgets.progress_window.tk.Toplevel')
     @patch('widgets.progress_window.tk.Label')
-    def test_create_disables_close_button(self, mock_label, mock_toplevel, mock_tk):
-        """createメソッドが × ボタンで閉じられないように設定することを確認"""
+    def test_close_button_cancels_processing(self, mock_label, mock_toplevel, mock_tk):
+        """× ボタンで閉じると中止フラグが立ち、ウィンドウを破棄することを確認"""
         mock_window = Mock()
         mock_window.winfo_screenwidth.return_value = 1920
         mock_window.winfo_screenheight.return_value = 1080
@@ -130,10 +130,19 @@ class TestProgressWindow:
 
         progress = ProgressWindow()
         progress.create()
+        assert progress.cancelled is False
 
-        protocol_name, handler = mock_window.protocol.call_args.args
+        protocol_name, on_close = mock_window.protocol.call_args.args
         assert protocol_name == "WM_DELETE_WINDOW"
-        assert handler() is None
+        on_close()
+
+        assert progress.cancelled is True
+        mock_window.destroy.assert_called_once()
+
+        # 閉じた後の表示更新と close で例外が起きないことを確認
+        progress.update("テストメッセージ")
+        progress.close()
+        mock_window.destroy.assert_called_once()
 
     @patch('widgets.progress_window.tk.Tk')
     @patch('widgets.progress_window.tk.Toplevel')

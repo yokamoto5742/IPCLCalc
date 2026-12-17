@@ -8,6 +8,7 @@ class ProgressWindow:
         self.root = None
         self.window = None
         self.progress_label = None
+        self.cancelled = False
 
         config = load_config()
 
@@ -21,8 +22,7 @@ class ProgressWindow:
 
         self.window = tk.Toplevel(self.root)
         self.window.title("進行状況")
-        # 処理中に × で閉じると以降の表示更新で TclError になるため、閉じられないようにする
-        self.window.protocol("WM_DELETE_WINDOW", lambda: None)
+        self.window.protocol("WM_DELETE_WINDOW", self._cancel)
         self.window.geometry(f"{self.window_width}x{self.window_height}")
         self.window.resizable(False, False)
 
@@ -46,6 +46,13 @@ class ProgressWindow:
         self.progress_label.pack(expand=True, fill=tk.BOTH)
 
         self.window.update()
+
+    def _cancel(self) -> None:
+        # 破棄したウィジェットを update で触ると TclError になるため、参照も外す
+        self.cancelled = True
+        self.window.destroy()
+        self.window = None
+        self.progress_label = None
 
     def update(self, message: str):
         if self.progress_label:

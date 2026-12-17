@@ -77,6 +77,23 @@ class TestMain:
     @patch('main.subprocess.Popen')
     @patch('main.launch_draft_page')
     @patch('main.IPCLOrderAutomation')
+    def test_main_skips_draft_page_when_cancelled(
+        self,
+        mock_automation_class,
+        mock_launch_draft,
+        mock_popen
+    ):
+        """処理が中止された場合は下書きページとエクスプローラーを開かないことを確認"""
+        mock_automation_class.return_value.process_all_csv_files.return_value = False
+
+        main()
+
+        mock_launch_draft.assert_not_called()
+        mock_popen.assert_not_called()
+
+    @patch('main.subprocess.Popen')
+    @patch('main.launch_draft_page')
+    @patch('main.IPCLOrderAutomation')
     def test_main_call_sequence(
         self,
         mock_automation_class,
@@ -97,6 +114,7 @@ class TestMain:
 
         def track_process_csv(*args, **kwargs):
             call_order.append('process_csv')
+            return True
 
         def track_launch_draft(*args, **kwargs):
             call_order.append('launch_draft')
