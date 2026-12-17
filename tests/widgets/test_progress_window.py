@@ -119,6 +119,25 @@ class TestProgressWindow:
     @patch('widgets.progress_window.tk.Tk')
     @patch('widgets.progress_window.tk.Toplevel')
     @patch('widgets.progress_window.tk.Label')
+    def test_create_disables_close_button(self, mock_label, mock_toplevel, mock_tk):
+        """createメソッドが × ボタンで閉じられないように設定することを確認"""
+        mock_window = Mock()
+        mock_window.winfo_screenwidth.return_value = 1920
+        mock_window.winfo_screenheight.return_value = 1080
+        mock_window.winfo_width.return_value = 500
+        mock_window.winfo_height.return_value = 150
+        mock_toplevel.return_value = mock_window
+
+        progress = ProgressWindow()
+        progress.create()
+
+        protocol_name, handler = mock_window.protocol.call_args.args
+        assert protocol_name == "WM_DELETE_WINDOW"
+        assert handler() is None
+
+    @patch('widgets.progress_window.tk.Tk')
+    @patch('widgets.progress_window.tk.Toplevel')
+    @patch('widgets.progress_window.tk.Label')
     def test_create_centers_window_on_screen(self, mock_label, mock_toplevel, mock_tk):
         """createメソッドがウィンドウを画面中央に配置することを確認"""
         mock_root = Mock()

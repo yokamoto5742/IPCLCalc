@@ -21,7 +21,7 @@ class TestPatientService:
         return {
             'id': 'P12345',
             'sex': '男性',
-            'surgery_date': '2024/01/15',
+            'surgery_date': '20240115',
             'birthday': '05/15/1980'
         }
 
@@ -141,17 +141,33 @@ class TestPatientService:
         mock_input.press.assert_called_once_with('Enter')
 
     def test_fill_birthday_handles_invalid_format(self, mock_page):
-        """無効な誕生日フォーマットを適切に処理することを確認"""
-        birthday = 'invalid-date'
-
+        """無効な誕生日フォーマットでは入力せずに例外を送出することを確認"""
         mock_frame = Mock()
         mock_page.frame_locator.return_value = mock_frame
         mock_input = Mock()
-        mock_input.type.side_effect = ValueError("Invalid date format")
         mock_frame.locator.return_value = mock_input
 
-        with pytest.raises(ValueError, match="Invalid date format"):
-            patient_service.fill_birthday(mock_page, birthday)
+        with pytest.raises(ValueError, match="日付の形式が不正です"):
+            patient_service.fill_birthday(mock_page, 'invalid-date')
+
+        mock_input.type.assert_not_called()
+
+    def test_fill_patient_info_raises_when_surgery_date_is_hash_marks(self, mock_page, patient_data):
+        """Excel の #### が手術日に入っている場合、入力せずに例外を送出することを確認"""
+        patient_data['surgery_date'] = '#' * 255
+
+        with pytest.raises(ValueError, match="日付の形式が不正です"):
+            patient_service.fill_patient_info(mock_page, patient_data)
+
+        mock_page.get_by_label.return_value.type.assert_not_called()
+
+    def test_fill_patient_info_accepts_slash_date(self, mock_page, patient_data):
+        """yyyy/mm/dd 形式の手術日はそのまま入力することを確認"""
+        patient_data['surgery_date'] = '2024/01/15'
+
+        patient_service.fill_patient_info(mock_page, patient_data)
+
+        mock_page.get_by_label.return_value.type.assert_called_once_with('2024/01/15', delay=100)
 
     def test_fill_birthday_handles_frame_not_found(self, mock_page):
         """フレームが見つからない場合を適切に処理することを確認"""
@@ -167,14 +183,15 @@ class TestPatientService:
             patient_service.fill_birthday(mock_page, birthday)
 
     def test_fill_patient_info_with_empty_data(self, mock_page):
-        """空のデータでも処理が実行されることを確認"""
+        """手術日が空の場合は例外を送出することを確認"""
         empty_data = {
             'id': '',
             'sex': '',
             'surgery_date': ''
         }
 
-        patient_service.fill_patient_info(mock_page, empty_data)
+        with pytest.raises(ValueError, match="日付の形式が不正です"):
+            patient_service.fill_patient_info(mock_page, empty_data)
 
         mock_page.get_by_label.assert_any_call("患者ID")
 

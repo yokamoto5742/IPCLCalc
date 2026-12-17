@@ -1,4 +1,5 @@
 import logging
+import re
 
 from playwright.sync_api import Locator, Page
 
@@ -48,11 +49,10 @@ def _type_date(date_input: Locator, formatted_date: str) -> None:
     date_input.press('Enter')
 
 
-def _convert_date_format(date_value):
-    date_str = str(date_value)
-    if len(date_str) == 8:
-        year = date_str[0:4]
-        month = date_str[4:6]
-        day = date_str[6:8]
-        return f"{year}/{month}/{day}"
-    return str(date_value)
+def _convert_date_format(date_value: str) -> str:
+    if re.fullmatch(r'\d{8}', date_value):
+        return f"{date_value[0:4]}/{date_value[4:6]}/{date_value[6:8]}"
+    if re.fullmatch(r'\d{4}/\d{2}/\d{2}', date_value):
+        return date_value
+    # Excel の列幅不足などで "####" になった値を、サイトに入力する前に検出する
+    raise ValueError(f"日付の形式が不正です。CSV の値を確認してください: {date_value[:20]}")

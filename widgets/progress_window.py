@@ -21,6 +21,8 @@ class ProgressWindow:
 
         self.window = tk.Toplevel(self.root)
         self.window.title("進行状況")
+        # 処理中に × で閉じると以降の表示更新で TclError になるため、閉じられないようにする
+        self.window.protocol("WM_DELETE_WINDOW", lambda: None)
         self.window.geometry(f"{self.window_width}x{self.window_height}")
         self.window.resizable(False, False)
 
