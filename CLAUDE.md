@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 IPCL 発注サイトへのレンズ発注を Playwright で自動化する Windows 向けアプリ。`csv_dir` の CSV ごとに発注内容を入力して下書き保存し、処理済み CSV を `calculated` / `error` に移動、PDF を `pdf_dir` に保存する。GUI は tkinter の進捗ウィンドウ `widgets/progress_window.py` のみ。
 
 - 実行: `uv run python main.py`
-- exe ビルド: `uv run python build.py` (PyInstaller。ブラウザは同梱せず、`config.ini` の `browser_channel` で指定したインストール済みの Edge などを使う)
+- exe ビルド: `uv run python build.py` (PyInstaller。ブラウザは同梱せず、インストール済みの Edge を使う)
 
 ## 注意点
 

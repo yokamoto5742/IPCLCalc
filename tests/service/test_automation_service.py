@@ -15,7 +15,6 @@ def make_config(base_dir: Path) -> Mock:
         ('Paths', 'calculated_dir'): str(base_dir / 'calculated'),
         ('Paths', 'error_dir'): str(base_dir / 'error'),
         ('Paths', 'pdf_dir'): str(base_dir / 'pdf'),
-        ('Settings', 'browser_channel'): 'msedge',
     }
     config = Mock()
     config.get.side_effect = lambda section, key: values[(section, key)]
@@ -51,9 +50,8 @@ class TestIPCLOrderAutomation:
         assert automation.progress_window is not None
 
     def test_init_passes_browser_settings_from_config(self, automation):
-        """設定の headless と browser_channel をブラウザ管理に渡すことを確認"""
+        """設定の headless をブラウザ管理に渡すことを確認"""
         assert automation.browser_manager.headless is True
-        assert automation.browser_manager.channel == 'msedge'
 
     def test_init_creates_pdf_directory_from_config(self, automation, tmp_path):
         """初期化時に設定の pdf_dir を作成して使うことを確認"""

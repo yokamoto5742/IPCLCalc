@@ -19,8 +19,7 @@ IPCL 発注サイトへのレンズ発注を自動化する Windows 向けアプ
    - Windows
    - Python 3.13 以上
    - [uv](https://docs.astral.sh/uv/)
-   - Microsoft Edge (発注の自動入力に使います。Windows に標準で入っています)
-   - Google Chrome (処理後に下書き一覧を開くために使います)
+   - Microsoft Edge (発注の自動入力と、処理後に下書き一覧を開くために使います。Windows に標準で入っています)
 2. 依存関係をインストールします。
 
    ```bash
@@ -44,12 +43,10 @@ IPCL 発注サイトへのレンズ発注を自動化する Windows 向けアプ
    | `Paths` | `pdf_dir` | `C:\Shinseikai\IPCLCalc\csv\pdf` | PDF の保存先 |
    | `Paths` | `log_dir` | `C:\Shinseikai\IPCLCalc\logs` | ログの保存先 |
    | `Settings` | `headless` | `True` | `False` にするとブラウザを表示する |
-   | `Settings` | `browser_channel` | `msedge` | 自動入力に使うブラウザ。`chrome` にすると Google Chrome を使う |
    | `Settings` | `timeout` | `5000` | 画面操作のタイムアウト (ミリ秒) |
    | `Settings` | `file_retention_days` | `7` | CSV・PDF の保持日数 |
    | `LOGGING` | `log_level` | `INFO` | ログレベル |
    | `LOGGING` | `log_retention_days` | `7` | ログの保持日数 |
-   | `Chrome` | `chrome_path` / `chrome_x86_path` | `C:\Program Files\...` | 下書き一覧を開く Chrome の場所 |
    | `URL` | `base_url` / `draft_url` | IPCL 発注サイトの URL | 発注画面と下書き一覧の URL |
    | `Appearance` | `font_size` / `window_width` / `window_height` | `11` / `450` / `150` | 進捗ウィンドウの表示 |
 
@@ -71,7 +68,7 @@ uv run pytest tests/ -v --tb=short
 uv run pyright
 ```
 
-exe をビルドします。ブラウザは同梱しないため、配布先の PC に `browser_channel` のブラウザが必要です。`config.ini` と `.env` は exe に同梱されます。
+exe をビルドします。ブラウザは同梱しないため、配布先の PC に Microsoft Edge が必要です。`config.ini` と `.env` は exe に同梱されます。
 
 ```bash
 uv run python build.py
@@ -101,7 +98,7 @@ uv run python build.py
    6. 「下書き保存」を実行
 4. すべての処理が終わると、次のことが行われます。
    - PDF の保存先フォルダがエクスプローラーで開きます。
-   - 下書き一覧が Chrome で開きます。
+   - 下書き一覧が Edge で開きます。
 5. 下書き一覧で内容を確認し、発注を確定します。
 
 CSV の行き先は次のとおりです。
@@ -139,10 +136,7 @@ timeout=10000
 ```
 
 ### Q. ブラウザが起動しません
-**A.** `config.ini` の `browser_channel` のブラウザがインストールされていない可能性があります。既定の `msedge` では Microsoft Edge を使います。Edge が使えない PC では、Google Chrome を入れて `browser_channel=chrome` に変えてください。
-
-### Q. 下書き一覧の Chrome が開きません
-**A.** `chrome_path` に Chrome がなければ `chrome_x86_path` を使います。どちらも違う場所の場合は、`config.ini` の `[Chrome]` を実際のインストール先に直してください。
+**A.** Microsoft Edge がインストールされていない可能性があります。自動入力も下書き一覧の表示も Edge を使うため、Edge をインストールしてください。
 
 ### Q. ログはどこにありますか
 **A.** `log_dir` の `IPCLCalc.log` です。日付が変わると `IPCLCalc.log.<日付>.log` に切り替わり、`log_retention_days` を過ぎたものは削除されます。

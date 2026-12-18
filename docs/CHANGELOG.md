@@ -7,6 +7,19 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-18
+### 変更
+- 処理後に下書き一覧を開くブラウザを Google Chrome から Microsoft Edge に変更した
+- 下書き一覧は cmd の start msedge で開くので、ブラウザのパスを設定する必要がなくなった
+- 自動入力のブラウザを Microsoft Edge に固定した。Google Chrome には切り替えられなくなった
+- Google Chrome は不要になった。配布先の PC には Microsoft Edge が必要になる
+- README と CLAUDE.md の記述を新しい仕様に合わせて更新した
+
+### 削除
+- 1.2.0 で追加した設定 Settings.browser_channel を削除した
+- config.ini の Chrome セクションから chrome_path と chrome_x86_path を削除した
+- 設定ファイルは exe に同梱されて利用者が書き換えられないため、移行の作業は要らない
+
 ## [1.3.0] - 2026-12-17
 ### 追加
 - 進行状況ウィンドウを × ボタンで閉じると、処理を中止できるようにした
